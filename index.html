@@ -2,1358 +2,857 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Киберщит · обучение цифровой безопасности</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Киберщит</title>
 <style>
-/* ============================================================
-   БАЗА / ПЕРЕМЕННЫЕ ТЕМ
-============================================================ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+  --font-display:Georgia,serif;
+  --font-body:system-ui,-apple-system,sans-serif;
+  --font-mono:ui-monospace,Consolas,monospace;
 }
-
 [data-theme="dark"]{
-  --bg:#0e141b; --bg-grid:rgba(255,255,255,.03);
-  --panel:#161f29; --panel-2:#1d2833; --elev:#24313d;
-  --line:#2c3a47; --line-strong:#3a4a5a;
-  --text:#e9eff4; --muted:#8ea0ae; --dim:#5f7180;
-  --accent:#ffb454; --accent-ink:#2a1c05; --accent-glow:rgba(255,180,84,.16);
-  --good:#5ad19a; --bad:#ff6b6b; --info:#5aa9ff; --warn:#ffd166;
-  --shadow:0 18px 40px rgba(0,0,0,.45); --shadow-sm:0 6px 16px rgba(0,0,0,.35);
+  --bg:#0e141b;--panel:#161f29;--panel-2:#1d2833;
+  --line:#2c3a47;--line-strong:#3a4a5a;
+  --text:#e9eff4;--muted:#8ea0ae;--dim:#5f7180;
+  --accent:#ffb454;--accent-ink:#2a1c05;--accent-glow:rgba(255,180,84,.16);
+  --good:#5ad19a;--bad:#ff6b6b;--info:#5aa9ff;--warn:#ffd166;
+  --shadow:0 18px 40px rgba(0,0,0,.45);--shadow-sm:0 6px 16px rgba(0,0,0,.35);
   --chip:rgba(255,255,255,.05);
 }
 [data-theme="light"]{
-  --bg:#eceef1; --bg-grid:rgba(20,30,40,.045);
-  --panel:#ffffff; --panel-2:#f4f6f8; --elev:#ffffff;
-  --line:#dde2e8; --line-strong:#c7ced6;
-  --text:#182230; --muted:#5b6b7a; --dim:#8b98a6;
-  --accent:#dd8b16; --accent-ink:#fffaf1; --accent-glow:rgba(221,139,22,.14);
-  --good:#1f9d63; --bad:#dc3b3b; --info:#2b7fd6; --warn:#c98a00;
-  --shadow:0 18px 40px rgba(30,45,60,.14); --shadow-sm:0 6px 16px rgba(30,45,60,.10);
+  --bg:#eceef1;--panel:#fff;--panel-2:#f4f6f8;
+  --line:#dde2e8;--line-strong:#c7ced6;
+  --text:#182230;--muted:#5b6b7a;--dim:#8b98a6;
+  --accent:#dd8b16;--accent-ink:#fffaf1;--accent-glow:rgba(221,139,22,.14);
+  --good:#1f9d63;--bad:#dc3b3b;--info:#2b7fd6;--warn:#c98a00;
+  --shadow:0 18px 40px rgba(30,45,60,.14);--shadow-sm:0 6px 16px rgba(30,45,60,.10);
   --chip:rgba(20,30,40,.04);
 }
-
-html,body{ height:100%; }
-body{
-  font-family:var(--font-body); color:var(--text); background:var(--bg);
-  line-height:1.55; overflow-x:hidden; min-height:100vh; position:relative;
-  transition:background .4s ease, color .4s ease;
-}
-/* Фоновые слои: сетка + сканлайны + лёгкий шум */
-.bg-layer{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+html,body{height:100%}
+body{font-family:var(--font-body);color:var(--text);background:var(--bg);
+  line-height:1.55;min-height:100vh;position:relative;
+  transition:background .4s,color .4s}
+.bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0}
 .bg-grid{
-  background-image:linear-gradient(var(--bg-grid) 1px, transparent 1px),
-                   linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-  background-size:34px 34px; mask-image:radial-gradient(circle at 50% 20%, #000 0%, transparent 78%);
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
 }
-.bg-scan{
-  background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.03) 2px 4px);
-  opacity:.5; animation:scanmove 8s linear infinite;
-}
-@keyframes scanmove{ from{ transform:translateY(0);} to{ transform:translateY(4px);} }
-.bg-vignette{ box-shadow:inset 0 0 220px 40px rgba(0,0,0,.25); }
-[data-theme="light"] .bg-vignette{ box-shadow:inset 0 0 200px 30px rgba(120,140,160,.10); }
-
-.wrap{ position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 clamp(14px,3vw,28px); }
-
-/* ============================================================
-   ШАПКА
-============================================================ */
-.topbar{
-  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
-  padding:16px 0 12px; border-bottom:1px solid var(--line);
-  position:sticky; top:0; background:color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter:blur(8px); z-index:20;
-}
-.brand{ display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; }
-.brand-mark{ width:44px; height:44px; flex:none; filter:drop-shadow(0 4px 10px var(--accent-glow)); }
-.brand-text b{ font-family:var(--font-display); font-size:clamp(19px,2.4vw,24px); letter-spacing:.3px; display:block; line-height:1;}
-.brand-text span{ font-size:11.5px; color:var(--muted); letter-spacing:1.4px; text-transform:uppercase; }
-.hud{ display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; }
-.stat{
-  display:flex; align-items:center; gap:7px; padding:7px 12px; border-radius:999px;
-  background:var(--panel); border:1px solid var(--line); font-weight:600; font-size:13.5px;
-  white-space:nowrap;
-}
-.stat .ico{ font-size:15px; }
-.stat.xp{ color:var(--accent); border-color:color-mix(in srgb,var(--accent) 40%, var(--line)); }
-.icon-btn{
-  width:44px; height:44px; border-radius:12px; border:1px solid var(--line);
-  background:var(--panel); color:var(--text); font-size:18px; cursor:pointer;
-  display:grid; place-items:center; transition:transform .12s, background .2s, border-color .2s;
-}
-.icon-btn:hover{ transform:translateY(-2px); border-color:var(--line-strong); background:var(--panel-2); }
-.icon-btn:active{ transform:scale(.94); }
-.icon-btn.off{ opacity:.55; }
-
-/* ============================================================
-   КНОПКИ
-============================================================ */
-.btn{
-  font-family:var(--font-body); font-weight:700; font-size:15px; cursor:pointer;
-  border:1px solid var(--line-strong); background:var(--panel-2); color:var(--text);
-  padding:13px 20px; border-radius:12px; transition:transform .12s, box-shadow .2s, background .2s, border-color .2s;
-  display:inline-flex; align-items:center; gap:9px; justify-content:center; line-height:1;
-}
-.btn:hover{ transform:translateY(-2px); box-shadow:var(--shadow-sm); }
-.btn:active{ transform:scale(.97); }
-.btn-primary{
-  background:linear-gradient(180deg, color-mix(in srgb,var(--accent) 92%,#fff 8%), var(--accent));
-  color:var(--accent-ink); border-color:transparent; box-shadow:0 8px 22px var(--accent-glow);
-}
-.btn-good{ background:var(--good); color:#04240f; border-color:transparent; }
-[data-theme="light"] .btn-good{ color:#fff; }
-.btn-bad{ background:var(--bad); color:#fff; border-color:transparent; }
-.btn-info{ background:var(--info); color:#04182e; border-color:transparent; }
-[data-theme="light"] .btn-info{ color:#fff; }
-.btn-lg{ padding:16px 26px; font-size:16.5px; }
-.btn-block{ width:100%; }
-.btn[disabled]{ opacity:.5; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
-.btn-ghost{ background:transparent; border-style:dashed; }
-
-/* ============================================================
-   ОБЩИЕ ЭЛЕМЕНТЫ
-============================================================ */
-.screen{ display:none; }
-.screen.active{ display:block; animation:fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
-.reveal{ animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
-.card{
-  background:var(--panel); border:1px solid var(--line); border-radius:18px;
-  box-shadow:var(--shadow-sm); padding:clamp(18px,3vw,28px);
-}
-.kicker{ font-family:var(--font-mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); }
-h1,h2,h3{ font-family:var(--font-display); font-weight:700; letter-spacing:-.2px; line-height:1.12; }
-.muted{ color:var(--muted); }
-.pill{ display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; background:var(--chip); border:1px solid var(--line); }
-.divider{ height:1px; background:var(--line); margin:18px 0; }
-.tag{ font-family:var(--font-mono); font-size:11.5px; padding:3px 8px; border-radius:6px; background:var(--chip); border:1px solid var(--line); color:var(--muted); }
-
-/* Прогресс-бар */
-.bar{ height:10px; border-radius:999px; background:var(--chip); overflow:hidden; border:1px solid var(--line); }
-.bar > i{ display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg, var(--accent), color-mix(in srgb,var(--accent) 60%, var(--good))); transition:width .6s cubic-bezier(.2,.8,.2,1); }
-
-/* ============================================================
-   ГЛАВНЫЙ ЭКРАН
-============================================================ */
-.hero{ display:grid; grid-template-columns:1.1fr .9fr; gap:34px; align-items:center; padding:40px 0 20px; }
-.hero-copy h1{ font-size:clamp(34px,6vw,60px); margin:12px 0 14px; }
-.hero-copy h1 em{ font-style:normal; color:var(--accent); }
-.lede{ font-size:clamp(16px,2.2vw,19px); color:var(--muted); max-width:52ch; }
-.name-form{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
-.input{
-  font-family:var(--font-body); font-size:16px; color:var(--text); background:var(--panel-2);
-  border:1px solid var(--line-strong); border-radius:12px; padding:13px 16px; flex:1; min-width:200px; outline:none;
-  transition:border-color .2s, box-shadow .2s;
-}
-.input:focus{ border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
-.hero-stats{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
-.mini-stat{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; min-width:96px; }
-.mini-stat b{ font-family:var(--font-display); font-size:24px; display:block; }
-.mini-stat span{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
-
-/* Панель мониторинга угроз */
-.monitor{
-  background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:20px;
-  box-shadow:var(--shadow); position:relative; overflow:hidden;
-}
-.monitor::before{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, var(--accent-glow), transparent 40%); pointer-events:none; }
-.mon-head{ display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
-.dot{ width:9px; height:9px; border-radius:50%; background:var(--bad); box-shadow:0 0 0 0 var(--bad); animation:pulseDot 1.6s infinite; }
-@keyframes pulseDot{ 0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 60%, transparent);} 70%{box-shadow:0 0 0 8px transparent;} 100%{box-shadow:0 0 0 0 transparent;} }
-.threat-list{ list-style:none; margin:14px 0; display:grid; gap:9px; }
-.threat-item{ display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); animation:slideIn .5s both; }
-@keyframes slideIn{ from{opacity:0; transform:translateX(-14px);} to{opacity:1; transform:none;} }
-.t-level{ font-family:var(--font-mono); font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; white-space:nowrap; }
-.t-crit{ background:color-mix(in srgb,var(--bad) 22%, transparent); color:var(--bad); }
-.t-high{ background:color-mix(in srgb,var(--warn) 22%, transparent); color:var(--warn); }
-.t-med{ background:color-mix(in srgb,var(--info) 20%, transparent); color:var(--info); }
-.t-name{ font-weight:600; font-size:14px; }
-.t-desc{ font-size:12px; color:var(--muted); }
-.spark{ display:flex; align-items:flex-end; gap:4px; height:44px; margin-top:6px; }
-.spark i{ flex:1; background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 30%,transparent)); border-radius:3px 3px 0 0; animation:bounceBar 1.4s ease-in-out infinite alternate; }
-@keyframes bounceBar{ from{height:22%;} to{height:100%;} }
-
-/* Модули */
-.section-title{ display:flex; align-items:baseline; gap:14px; margin:44px 0 20px; }
-.section-title h2{ font-size:clamp(24px,3.4vw,34px); }
-.modules{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
-.mod-card{
-  position:relative; background:var(--panel); border:1px solid var(--line); border-radius:18px;
-  padding:22px; cursor:pointer; overflow:hidden; transition:transform .18s, box-shadow .25s, border-color .25s;
-  display:flex; flex-direction:column; gap:14px;
-}
-.mod-card::after{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--mc,var(--accent)); }
-.mod-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--line-strong); }
-.mod-num{ font-family:var(--font-display); font-size:52px; line-height:.8; color:var(--mc,var(--accent)); opacity:.9; }
-.mod-icon{ font-size:34px; }
-.mod-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.mod-card h3{ font-size:21px; }
-.mod-card p{ color:var(--muted); font-size:14px; flex:1; }
-.mod-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.mod-go{ font-weight:700; color:var(--mc,var(--accent)); display:inline-flex; align-items:center; gap:6px; }
-.lock-badge{ font-size:12px; color:var(--dim); display:inline-flex; gap:6px; align-items:center; }
-.done-check{ color:var(--good); font-weight:800; }
-
-/* Достижения */
-.badges{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
-.badge{
-  display:flex; gap:12px; align-items:center; padding:14px; border-radius:14px;
-  background:var(--panel); border:1px solid var(--line); transition:transform .15s;
-}
-.badge.unlocked{ border-color:color-mix(in srgb,var(--accent) 45%, var(--line)); background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 8%,var(--panel)),var(--panel)); }
-.badge:hover{ transform:translateY(-2px); }
-.badge .bi{ font-size:26px; filter:grayscale(1); opacity:.5; }
-.badge.unlocked .bi{ filter:none; opacity:1; animation:pop .4s both; }
-@keyframes pop{ 0%{transform:scale(.4);} 60%{transform:scale(1.2);} 100%{transform:scale(1);} }
-.badge b{ font-size:14.5px; display:block; }
-.badge small{ color:var(--muted); font-size:12px; }
-.footer-note{ text-align:center; color:var(--dim); font-size:12.5px; padding:36px 0 40px; }
-
-/* ============================================================
-   ЭКРАН ЗАДАНИЯ
-============================================================ */
-.qtop{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
-.lives{ display:flex; gap:4px; font-size:18px; }
-.lives .lost{ opacity:.25; filter:grayscale(1); }
-.qmeta{ font-family:var(--font-mono); font-size:12.5px; color:var(--muted); letter-spacing:.5px; }
-.qtype-pill{ background:var(--chip); border:1px solid var(--line); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; color:var(--accent); }
-.prompt-area{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:clamp(18px,3vw,26px); box-shadow:var(--shadow-sm); }
-.prompt-area h2{ font-size:clamp(22px,3.2vw,30px); margin:8px 0 12px; }
-.scenario{ font-size:16px; color:var(--text); }
-.scenario strong{ color:var(--accent); }
-
-/* Чипы контекста */
-.ctx-chips{ display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
-.chip{ font-family:var(--font-mono); font-size:12px; padding:5px 10px; border-radius:8px; background:var(--panel-2); border:1px solid var(--line); color:var(--muted); }
-.chip.ok{ color:var(--good); border-color:color-mix(in srgb,var(--good) 40%,var(--line)); }
-.chip.no{ color:var(--bad); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); }
-
-/* Варианты ответов */
-.options{ display:grid; gap:12px; margin-top:18px; }
-.opt{
-  text-align:left; font-family:var(--font-body); font-size:15.5px; color:var(--text);
-  background:var(--panel-2); border:1.5px solid var(--line); border-radius:14px; padding:15px 16px;
-  cursor:pointer; display:flex; gap:13px; align-items:flex-start; transition:transform .12s, border-color .2s, background .2s;
-}
-.opt:hover:not([disabled]){ transform:translateX(4px); border-color:var(--line-strong); }
-.opt:active:not([disabled]){ transform:scale(.99); }
-.opt-key{ font-family:var(--font-mono); font-weight:700; font-size:13px; width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:var(--chip); border:1px solid var(--line); }
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel-2)); }
-.opt.wrong{ border-color:var(--bad); background:color-mix(in srgb,var(--bad) 14%,var(--panel-2)); }
-.opt.dimmed{ opacity:.5; }
-.opt[disabled]{ cursor:default; }
-
-/* Фильтр приватности */
-.filter-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:16px; }
-.fitem{ background:var(--panel-2); border:1.5px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-.fitem .fi-txt{ font-weight:600; font-size:14.5px; }
-.fitem .fi-row{ display:flex; gap:8px; }
-.fitem button{ flex:1; font-size:13px; padding:9px 6px; border-radius:9px; border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; font-weight:600; transition:all .15s; }
-.fitem button.sel-safe{ background:var(--good); color:#04240f; border-color:transparent; }
-.fitem button.sel-risky{ background:var(--bad); color:#fff; border-color:transparent; }
-.fitem.right{ border-color:var(--good); }
-.fitem.wrong{ border-color:var(--bad); }
-.filter-summary{ margin-top:14px; font-size:14px; color:var(--muted); }
-
-/* Сортировщик писем (drag & drop) */
-.mailer{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
-@media(max-width:640px){ .mailer{ grid-template-columns:1fr; } }
-.dropzone{ border:2px dashed var(--line-strong); border-radius:16px; padding:14px; min-height:150px; background:var(--panel-2); transition:all .2s; }
-.dropzone.over{ border-color:var(--accent); background:var(--accent-glow); }
-.dz-label{ font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:10px; }
-.dz-real .dz-label{ color:var(--good); }
-.dz-phish .dz-label{ color:var(--bad); }
-.tray{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; min-height:60px; }
-.email-card{
-  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:grab;
-  min-width:150px; flex:1 1 150px; box-shadow:var(--shadow-sm); transition:transform .12s, box-shadow .2s;
-}
-.email-card:active{ cursor:grabbing; }
-.email-card.dragging{ opacity:.4; transform:scale(.96); }
-.email-card .ec-from{ font-size:12px; color:var(--muted); word-break:break-all; }
-.email-card .ec-subj{ font-weight:600; font-size:14px; margin:3px 0; }
-.email-card .ec-hint{ font-size:12px; color:var(--dim); }
-.placed-ok{ border-color:var(--good); background:color-mix(in srgb,var(--good) 12%,var(--panel)); }
-.placed-bad{ border-color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,var(--panel)); }
-.mobile-sort{ display:none; }
-@media(max-width:640px){
-  .mailer{ display:none; }
-  .mobile-sort{ display:block; }
-}
-.mob-mail{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
-.mob-mail .ec-subj{ font-weight:700; }
-.mob-actions{ display:flex; gap:8px; margin-top:10px; }
-.mob-actions button{ flex:1; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); font-weight:600; cursor:pointer; }
-.mob-actions button.safe{ color:var(--good); } .mob-actions button.phish{ color:var(--bad); }
-.mob-mail.resolved{ opacity:.6; }
-
-/* Диалог соц-инженерии */
-.phone-frame{ background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:var(--shadow); }
-.call-bar{ display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:14px; }
-.call-avatar{ width:44px; height:44px; border-radius:50%; background:var(--bad); display:grid; place-items:center; font-size:22px; }
-.call-meta b{ display:block; } .call-meta span{ font-size:12px; color:var(--muted); }
-.bubble{ max-width:82%; padding:12px 15px; border-radius:16px; margin-bottom:10px; font-size:15px; animation:fadeUp .3s both; }
-.bubble.scammer{ background:var(--panel-2); border:1px solid var(--line); border-top-left-radius:4px; }
-.bubble.you{ background:color-mix(in srgb,var(--accent) 20%,var(--panel-2)); margin-left:auto; border-top-right-radius:4px; }
-.dialog-opts{ display:grid; gap:10px; margin-top:8px; }
-
-/* Пошаговый квест */
-.steps{ display:grid; gap:10px; margin-top:16px; counter-reset:s; }
-.step{ display:flex; gap:14px; align-items:flex-start; background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:14px 16px; opacity:.45; transition:all .3s; }
-.step.active{ opacity:1; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
-.step.done{ opacity:1; border-color:var(--good); }
-.step-num{ counter-increment:s; font-family:var(--font-display); font-size:22px; color:var(--accent); flex:none; width:34px; }
-.step-num::before{ content:counter(s); }
-.step.done .step-num{ color:var(--good); }
-.step.done .step-num::before{ content:"✓"; }
-.step-body b{ display:block; } .step-body small{ color:var(--muted); }
-
-/* Мини-викторина */
-.quiz-grid{ display:grid; gap:10px; margin-top:14px; }
-.qrow{ display:flex; align-items:center; gap:12px; background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-.qrow .qt{ flex:1; font-size:14.5px; }
-.toggle{ display:flex; gap:6px; }
-.toggle button{ padding:8px 14px; border-radius:9px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-weight:700; cursor:pointer; font-size:13px; }
-.toggle button.on-t{ background:var(--good); color:#04240f; border-color:transparent; }
-.toggle button.on-f{ background:var(--bad); color:#fff; border-color:transparent; }
-
-/* Живой индикатор пароля */
-.pass-lab{ display:grid; gap:14px; margin-top:16px; }
-.pass-input{ font-family:var(--font-mono); font-size:18px; letter-spacing:1px; }
-.strength-meter{ height:12px; border-radius:999px; background:var(--chip); overflow:hidden; border:1px solid var(--line); }
-.strength-meter i{ display:block; height:100%; width:0; transition:width .35s, background .35s; }
-.strength-word{ font-family:var(--font-mono); font-weight:700; font-size:14px; }
-.checklist{ list-style:none; display:grid; gap:6px; margin-top:6px; }
-.checklist li{ font-size:13.5px; color:var(--dim); display:flex; gap:8px; align-items:center; transition:color .2s; }
-.checklist li.met{ color:var(--good); }
-
-/* Генератор */
-.gen-box{ background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:16px; }
-.gen-value{ font-family:var(--font-mono); font-size:20px; word-break:break-all; min-height:30px; color:var(--accent); }
-.gen-controls{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
-.range-wrap{ display:flex; align-items:center; gap:10px; flex:1; min-width:200px; }
-input[type=range]{ accent-color:var(--accent); flex:1; }
-.switch{ display:inline-flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; user-select:none; }
-.switch input{ appearance:none; width:40px; height:22px; border-radius:999px; background:var(--line-strong); position:relative; cursor:pointer; transition:background .2s; }
-.switch input::after{ content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
-.switch input:checked{ background:var(--accent); }
-.switch input:checked::after{ transform:translateX(18px); }
-
-/* Поиск галлюцинации */
-.ai-answer{ background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:18px; font-size:15px; line-height:1.7; margin-top:14px; }
-.ai-answer mark{ background:color-mix(in srgb,var(--info) 25%,transparent); color:inherit; padding:1px 4px; border-radius:5px; cursor:pointer; transition:background .2s; }
-.ai-answer mark:hover{ background:color-mix(in srgb,var(--info) 45%,transparent); }
-.ai-answer mark.selected{ background:var(--accent); color:var(--accent-ink); }
-.ai-answer mark.guilty{ background:var(--bad); color:#fff; }
-.ai-answer mark.innocent{ background:var(--good); color:#04240f; }
-
-/* Разбор источников */
-.src-list{ display:grid; gap:10px; margin-top:14px; }
-.src{ background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-.src-url{ font-family:var(--font-mono); font-size:13px; color:var(--info); word-break:break-all; }
-.src-verdict{ margin-top:6px; font-size:13px; }
-
-/* ============================================================
-   FEEDBACK / EXPLAIN
-============================================================ */
-.feedback{ margin-top:18px; border-radius:16px; padding:18px; border:1px solid var(--line); animation:fadeUp .4s both; }
-.fb-good{ background:color-mix(in srgb,var(--good) 12%,var(--panel)); border-color:color-mix(in srgb,var(--good) 45%,var(--line)); }
-.fb-bad{ background:color-mix(in srgb,var(--bad) 12%,var(--panel)); border-color:color-mix(in srgb,var(--bad) 45%,var(--line)); }
-.fb-partial{ background:color-mix(in srgb,var(--warn) 12%,var(--panel)); border-color:color-mix(in srgb,var(--warn) 45%,var(--line)); }
-.fb-title{ font-family:var(--font-display); font-size:20px; display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-.fb-explain{ font-size:14.5px; color:var(--text); }
-.fb-tip{ margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--panel-2); border-left:3px solid var(--accent); font-size:14px; }
-.fb-tip b{ color:var(--accent); }
-.fb-next{ margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; }
-
-/* ============================================================
-   ИТОГИ УРОВНЯ
-============================================================ */
-.result-hero{ text-align:center; padding:20px 0 8px; }
-.result-score{ font-family:var(--font-display); font-size:clamp(48px,10vw,88px); line-height:1; color:var(--accent); }
-.result-of{ color:var(--muted); font-size:18px; }
-.rank{ display:inline-flex; align-items:center; gap:8px; font-size:16px; font-weight:700; padding:8px 16px; border-radius:999px; background:var(--chip); border:1px solid var(--line); margin-top:12px; }
-.takeaways{ display:grid; gap:10px; margin-top:18px; }
-.takeaway{ display:flex; gap:12px; align-items:flex-start; background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:14px; }
-.takeaway .tk-ico{ font-size:20px; flex:none; }
-.actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; justify-content:center; }
-
-/* Экран Game Over */
-.gameover{text-align:center;padding:30px 0;}
-.gameover .go-emoji{font-size:64px;}
-.go-reasons{display:grid;gap:10px;margin:18px auto;max-width:520px;text-align:left;}
-.go-reason{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:12px;padding:12px 14px;font-size:14px;}
-.go-reason b{display:block;color:var(--bad);}
-
-/* ============================================================
-   ФИНАЛ / СЕРТИФИКАТ
-============================================================ */
-.exam-intro{ text-align:center; padding:20px 0; }
-.timer-big{ font-family:var(--font-mono); font-size:clamp(40px,8vw,64px); font-weight:700; color:var(--accent); }
-.cert-toolbar{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:18px 0; }
-.certificate{
-  background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:clamp(24px,4vw,44px);
-  box-shadow:var(--shadow); position:relative; overflow:hidden; text-align:center; margin-top:10px;
-}
-.certificate::before{ content:""; position:absolute; inset:14px; border:2px solid color-mix(in srgb,var(--accent) 40%,var(--line)); border-radius:16px; pointer-events:none; }
-.cert-emblem{ width:84px; height:84px; margin:0 auto 12px; }
-.cert-kicker{ font-family:var(--font-mono); letter-spacing:3px; text-transform:uppercase; color:var(--accent); font-size:13px; }
-.cert-name{ font-family:var(--font-display); font-size:clamp(30px,6vw,48px); margin:10px 0 4px; }
-.cert-line{ width:220px; max-width:80%; height:2px; background:var(--line-strong); margin:14px auto; }
-.cert-percent{ font-family:var(--font-display); font-size:clamp(44px,9vw,72px); color:var(--accent); line-height:1; }
-.cert-grade{ font-size:18px; font-weight:700; margin-top:6px; }
-.cert-sign{ display:flex; justify-content:space-around; flex-wrap:wrap; gap:20px; margin-top:28px; font-size:13px; color:var(--muted); }
-.cert-sign div{ text-align:center; }
-.cert-sign .sig{ font-family:var(--font-display); font-size:20px; color:var(--text); border-bottom:1px solid var(--line-strong); padding-bottom:2px; margin-bottom:4px; }
-.review-list{ display:grid; gap:12px; margin-top:20px; text-align:left; }
-.review-item{ background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:16px; }
-.review-item.rq{ border-left:3px solid var(--good); }
-.review-item.rw{ border-left:3px solid var(--bad); }
-.review-q{ font-weight:700; margin-bottom:8px; }
-.review-a{ font-size:14px; margin:4px 0; }
-.review-a.good{ color:var(--good); } .review-a.bad{ color:var(--bad); }
-.review-exp{ font-size:13.5px; color:var(--muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
-
-/* ============================================================
-   TOASTS / CONFETTI
-============================================================ */
-.toast-host{ position:fixed; right:16px; bottom:16px; z-index:60; display:flex; flex-direction:column; gap:10px; max-width:min(360px,90vw); }
-.toast{
-  background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent);
-  border-radius:12px; padding:13px 15px; box-shadow:var(--shadow); display:flex; gap:11px; align-items:center;
-  animation:toastIn .4s cubic-bezier(.2,.8,.2,1) both;
-}
-.toast.out{ animation:toastOut .35s forwards; }
-@keyframes toastIn{ from{opacity:0; transform:translateX(40px);} to{opacity:1; transform:none;} }
-@keyframes toastOut{ to{opacity:0; transform:translateX(40px);} }
-.toast .t-ico{ font-size:24px; }
-.toast b{ display:block; font-size:14.5px; }
-.toast small{ color:var(--muted); font-size:12.5px; }
-.confetti-host{ position:fixed; inset:0; pointer-events:none; z-index:70; overflow:hidden; }
-.confetti-piece{ position:absolute; top:-12px; will-change:transform; }
-
-/* ============================================================
-   АДАПТИВ
-============================================================ */
-@media(max-width:820px){
-  .hero{ grid-template-columns:1fr; }
-  .monitor{ order:-1; }
-}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 0 12px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:var(--bg);z-index:20}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.brand-mark{width:44px;height:44px;flex:none}
+.brand-text b{font-family:var(--font-display);font-size:22px;display:block;line-height:1}
+.brand-text span{font-size:11px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+.hud{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13.5px}
+.stat .ico{font-size:15px}
+.stat.xp{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font-size:18px;cursor:pointer;
+  display:grid;place-items:center;transition:transform .12s}
+.icon-btn:hover{transform:translateY(-2px)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.off{opacity:.55}
+.btn{font-family:var(--font-body);font-weight:700;font-size:15px;cursor:pointer;
+  border:1px solid var(--line-strong);background:var(--panel-2);color:var(--text);
+  padding:13px 20px;border-radius:12px;transition:transform .12s,box-shadow .2s;
+  display:inline-flex;align-items:center;gap:9px;justify-content:center}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(180deg,#ffc06a,var(--accent));
+  color:var(--accent-ink);border-color:transparent;
+  box-shadow:0 8px 22px var(--accent-glow)}
+.btn-good{background:var(--good);color:#04240f;border-color:transparent}
+.btn-bad{background:var(--bad);color:#fff;border-color:transparent}
+.btn-info{background:var(--info);color:#04182e;border-color:transparent}
+.btn-lg{padding:16px 26px;font-size:16.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none!important}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .45s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-sm);padding:20px}
+.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.2px;line-height:1.12}
+.muted{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;
+  border-radius:999px;font-size:12.5px;font-weight:600;
+  background:var(--chip);border:1px solid var(--line)}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.tag{font-family:var(--font-mono);font-size:11.5px;padding:3px 8px;
+  border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+.bar{height:10px;border-radius:999px;background:var(--chip);
+  overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--good)));
+  transition:width .6s}
+.hero{display:grid;grid-template-columns:1fr;gap:24px;padding:20px 0}
+.hero-copy h1{font-size:clamp(28px,6vw,48px);margin:12px 0 14px}
+.hero-copy h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:16px;color:var(--muted);max-width:52ch}
+.name-form{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.input{font-family:var(--font-body);font-size:16px;color:var(--text);
+  background:var(--panel-2);border:1px solid var(--line-strong);
+  border-radius:12px;padding:13px 16px;flex:1;min-width:200px;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+.hero-stats{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.mini-stat{background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:12px 16px;min-width:96px}
+.mini-stat b{font-family:var(--font-display);font-size:24px;display:block}
+.mini-stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.monitor{background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.mon-head{display:flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);
+  box-shadow:0 0 0 0 var(--bad);animation:pulseDot 1.6s infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(255,107,107,.6)}
+  70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.threat-list{list-style:none;margin:14px 0;display:grid;gap:9px}
+.threat-item{display:flex;align-items:center;gap:11px;padding:11px 13px;
+  border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.t-level{font-family:var(--font-mono);font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:6px;white-space:nowrap}
+.t-crit{background:rgba(255,107,107,.22);color:var(--bad)}
+.t-high{background:rgba(255,209,102,.22);color:var(--warn)}
+.t-med{background:rgba(90,169,255,.2);color:var(--info)}
+.t-name{font-weight:600;font-size:14px}
+.t-desc{font-size:12px;color:var(--muted)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:6px}
+.spark i{flex:1;background:linear-gradient(180deg,var(--accent),
+  color-mix(in srgb,var(--accent) 30%,transparent));border-radius:3px 3px 0 0;
+  animation:bounceBar 1.4s ease-in-out infinite alternate}
+@keyframes bounceBar{from{height:22%}to{height:100%}}
+.section-title{display:flex;align-items:baseline;gap:14px;margin:30px 0 16px}
+.section-title h2{font-size:clamp(20px,3.4vw,28px)}
+.modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.mod-card{position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:20px;cursor:pointer;overflow:hidden;
+  transition:transform .18s,box-shadow .25s;border-color .25s;
+  display:flex;flex-direction:column;gap:12px}
+.mod-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--mc,var(--accent))}
+.mod-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.mod-num{font-family:var(--font-display);font-size:48px;line-height:.8;
+  color:var(--mc,var(--accent));opacity:.9}
+.mod-icon{font-size:30px}
+.mod-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mod-card h3{font-size:19px}
+.mod-card p{color:var(--muted);font-size:14px;flex:1}
+.mod-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mod-go{font-weight:700;color:var(--mc,var(--accent));
+  display:inline-flex;align-items:center;gap:6px}
+.lock-badge{font-size:12px;color:var(--dim);display:inline-flex;gap:6px;align-items:center}
+.done-check{color:var(--good);font-weight:800}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--line);transition:transform .15s}
+.badge.unlocked{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 8%,var(--panel)),var(--panel))}
+.badge:hover{transform:translateY(-2px)}
+.badge .bi{font-size:24px;filter:grayscale(1);opacity:.5}
+.badge.unlocked .bi{filter:none;opacity:1}
+.badge b{font-size:14px;display:block}
+.badge small{color:var(--muted);font-size:12px}
+.footer-note{text-align:center;color:var(--dim);font-size:12.5px;padding:30px 0 40px}
+.qtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.lives{display:flex;gap:4px;font-size:18px}
+.lives .lost{opacity:.25;filter:grayscale(1)}
+.qmeta{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+.qtype-pill{background:var(--chip);border:1px solid var(--line);
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--accent)}
+.prompt-area{background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:20px;box-shadow:var(--shadow-sm)}
+.prompt-area h2{font-size:clamp(20px,3.2vw,28px);margin:8px 0 12px}
+.scenario{font-size:16px;color:var(--text)}
+.scenario strong{color:var(--accent)}
+.options{display:grid;gap:12px;margin-top:18px}
+.opt{text-align:left;font-family:var(--font-body);font-size:15px;color:var(--text);
+  background:var(--panel-2);border:1.5px solid var(--line);border-radius:14px;
+  padding:14px 16px;cursor:pointer;display:flex;gap:13px;align-items:flex-start;
+  transition:transform .12s,border-color .2s,background .2s}
+.opt:hover:not([disabled]){transform:translateX(4px);border-color:var(--line-strong)}
+.opt:active:not([disabled]){transform:scale(.99)}
+.opt-key{font-family:var(--font-mono);font-weight:700;font-size:13px;
+  width:26px;height:26px;flex:none;display:grid;place-items:center;
+  border-radius:8px;background:var(--chip);border:1px solid var(--line)}
+.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--panel-2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel-2))}
+.opt[disabled]{cursor:default}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+.fitem{background:var(--panel-2);border:1.5px solid var(--line);
+  border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fitem .fi-txt{font-weight:600;font-size:14px}
+.fitem .fi-row{display:flex;gap:8px}
+.fitem button{flex:1;font-size:13px;padding:9px 6px;border-radius:9px;
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  cursor:pointer;font-weight:600;transition:all .15s}
+.fitem button.sel-safe{background:var(--good);color:#04240f;border-color:transparent}
+.fitem button.sel-risky{background:var(--bad);color:#fff;border-color:transparent}
+.fitem.right{border-color:var(--good)}
+.fitem.wrong{border-color:var(--bad)}
+.filter-summary{margin-top:14px;font-size:14px;color:var(--muted)}
+.mailer{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:640px){.mailer{grid-template-columns:1fr}}
+.dropzone{border:2px dashed var(--line-strong);border-radius:16px;padding:14px;
+  min-height:120px;background:var(--panel-2);transition:all .2s}
+.dropzone.over{border-color:var(--accent);background:var(--accent-glow)}
+.dz-label{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dz-real .dz-label{color:var(--good)}
+.dz-phish .dz-label{color:var(--bad)}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;min-height:60px}
+.email-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;cursor:grab;min-width:150px;flex:1 1 150px;
+  box-shadow:var(--shadow-sm);transition:transform .12s}
+.email-card:active{cursor:grabbing}
+.email-card.dragging{opacity:.4;transform:scale(.96)}
+.email-card .ec-from{font-size:12px;color:var(--muted);word-break:break-all}
+.email-card .ec-subj{font-weight:600;font-size:14px;margin:3px 0}
+.email-card .ec-hint{font-size:12px;color:var(--dim)}
+.placed-ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}
+.placed-bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
+.mobile-sort{display:none}
+@media(max-width:640px){.mailer{display:none}.mobile-sort{display:block}}
+.mob-mail{background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:14px;margin-bottom:12px}
+.mob-mail .ec-subj{font-weight:700}
+.mob-actions{display:flex;gap:8px;margin-top:10px}
+.mob-actions button{flex:1;padding:11px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel-2);
+  color:var(--text);font-weight:600;cursor:pointer}
+.mob-actions button.safe{color:var(--good)}
+.mob-actions button.phish{color:var(--bad)}
+.mob-mail.resolved{opacity:.6}
+.phone-frame{background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.call-bar{display:flex;align-items:center;gap:10px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.call-avatar{width:44px;height:44px;border-radius:50%;background:var(--bad);
+  display:grid;place-items:center;font-size:22px}
+.call-meta b{display:block}
+.call-meta span{font-size:12px;color:var(--muted)}
+.bubble{max-width:82%;padding:12px 15px;border-radius:16px;
+  margin-bottom:10px;font-size:15px;animation:fadeUp .3s both}
+.bubble.scammer{background:var(--panel-2);border:1px solid var(--line);
+  border-top-left-radius:4px}
+.bubble.you{background:color-mix(in srgb,var(--accent) 20%,var(--panel-2));
+  margin-left:auto;border-top-right-radius:4px}
+.dialog-opts{display:grid;gap:10px;margin-top:8px}
+.steps{display:grid;gap:10px;margin-top:16px;counter-reset:s}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  opacity:.45;transition:all .3s}
+.step.active{opacity:1;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-glow)}
+.step.done{opacity:1;border-color:var(--good)}
+.step-num{counter-increment:s;font-family:var(--font-display);
+  font-size:22px;color:var(--accent);flex:none;width:34px}
+.step-num::before{content:counter(s)}
+.step.done .step-num{color:var(--good)}
+.step.done .step-num::before{content:"✓"}
+.step-body b{display:block}
+.step-body small{color:var(--muted)}
+.quiz-grid{display:grid;gap:10px;margin-top:14px}
+.qrow{display:flex;align-items:center;gap:12px;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.qrow .qt{flex:1;font-size:14px}
+.toggle{display:flex;gap:6px}
+.toggle button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font-weight:700;cursor:pointer;font-size:13px}
+.toggle button.on-t{background:var(--good);color:#04240f;border-color:transparent}
+.toggle button.on-f{background:var(--bad);color:#fff;border-color:transparent}
+.pass-lab{display:grid;gap:14px;margin-top:16px}
+.pass-input{font-family:var(--font-mono);font-size:18px;letter-spacing:1px}
+.strength-meter{height:12px;border-radius:999px;background:var(--chip);
+  overflow:hidden;border:1px solid var(--line)}
+.strength-meter i{display:block;height:100%;width:0;transition:width .35s,background .35s}
+.strength-word{font-family:var(--font-mono);font-weight:700;font-size:14px}
+.checklist{list-style:none;display:grid;gap:6px;margin-top:6px}
+.checklist li{font-size:13.5px;color:var(--dim);display:flex;gap:8px;
+  align-items:center;transition:color .2s}
+.checklist li.met{color:var(--good)}
+.gen-box{background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:16px}
+.gen-value{font-family:var(--font-mono);font-size:20px;word-break:break-all;
+  min-height:30px;color:var(--accent)}
+.gen-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.range-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+input[type=range]{accent-color:var(--accent);flex:1}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;
+  cursor:pointer;user-select:none}
+.switch input{appearance:none;width:40px;height:22px;border-radius:999px;
+  background:var(--line-strong);position:relative;cursor:pointer;transition:background .2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;
+  width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(18px)}
+.ai-answer{background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:18px;font-size:15px;line-height:1.7;margin-top:14px}
+.ai-answer mark{background:color-mix(in srgb,var(--info) 25%,transparent);
+  color:inherit;padding:1px 4px;border-radius:5px;cursor:pointer}
+.ai-answer mark.selected{background:var(--accent);color:var(--accent-ink)}
+.ai-answer mark.guilty{background:var(--bad);color:#fff}
+.ai-answer mark.innocent{background:var(--good);color:#04240f}
+.src-list{display:grid;gap:10px;margin-top:14px}
+.src{background:var(--panel-2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px}
+.src-url{font-family:var(--font-mono);font-size:13px;color:var(--info);word-break:break-all}
+.src-verdict{margin-top:6px;font-size:13px}
+.feedback{margin-top:18px;border-radius:16px;padding:18px;
+  border:1px solid var(--line);animation:fadeUp .4s both}
+.fb-good{background:color-mix(in srgb,var(--good) 12%,var(--panel));
+  border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.fb-bad{background:color-mix(in srgb,var(--bad) 12%,var(--panel));
+  border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.fb-partial{background:color-mix(in srgb,var(--warn) 12%,var(--panel));
+  border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.fb-title{font-family:var(--font-display);font-size:20px;
+  display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fb-explain{font-size:14.5px;color:var(--text)}
+.fb-tip{margin-top:12px;padding:12px 14px;border-radius:12px;
+  background:var(--panel-2);border-left:3px solid var(--accent);font-size:14px}
+.fb-tip b{color:var(--accent)}
+.fb-next{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.result-hero{text-align:center;padding:20px 0 8px}
+.result-score{font-family:var(--font-display);font-size:clamp(48px,10vw,88px);
+  line-height:1;color:var(--accent)}
+.result-of{color:var(--muted);font-size:18px}
+.rank{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700;
+  padding:8px 16px;border-radius:999px;background:var(--chip);border:1px solid var(--line);
+  margin-top:12px}
+.takeaways{display:grid;gap:10px;margin-top:18px}
+.takeaway{display:flex;gap:12px;align-items:flex-start;background:var(--panel-2);
+  border:1px solid var(--line);border-radius:12px;padding:14px}
+.takeaway .tk-ico{font-size:20px;flex:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;justify-content:center}
+.gameover{text-align:center;padding:30px 0}
+.gameover .go-emoji{font-size:64px}
+.go-reasons{display:grid;gap:10px;margin:18px auto;max-width:520px;text-align:left}
+.go-reason{background:var(--panel-2);border:1px solid var(--line);
+  border-left:3px solid var(--bad);border-radius:12px;padding:12px 14px;font-size:14px}
+.go-reason b{display:block;color:var(--bad)}
+.exam-intro{text-align:center;padding:20px 0}
+.timer-big{font-family:var(--font-mono);font-size:clamp(40px,8vw,64px);
+  font-weight:700;color:var(--accent)}
+.cert-toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.certificate{background:var(--panel);border:1px solid var(--line);
+  border-radius:22px;padding:30px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;text-align:center;margin-top:10px}
+.certificate::before{content:"";position:absolute;inset:14px;
+  border:2px solid color-mix(in srgb,var(--accent) 40%,var(--line));
+  border-radius:16px;pointer-events:none}
+.cert-emblem{width:84px;height:84px;margin:0 auto 12px}
+.cert-kicker{font-family:var(--font-mono);letter-spacing:3px;
+  text-transform:uppercase;color:var(--accent);font-size:13px}
+.cert-name{font-family:var(--font-display);font-size:clamp(28px,6vw,44px);margin:10px 0 4px}
+.cert-line{width:220px;max-width:80%;height:2px;
+  background:var(--line-strong);margin:14px auto}
+.cert-percent{font-family:var(--font-display);font-size:clamp(44px,9vw,72px);
+  color:var(--accent);line-height:1}
+.cert-grade{font-size:18px;font-weight:700;margin-top:6px}
+.cert-sign{display:flex;justify-content:space-around;flex-wrap:wrap;
+  gap:20px;margin-top:28px;font-size:13px;color:var(--muted)}
+.cert-sign div{text-align:center}
+.cert-sign .sig{font-family:var(--font-display);font-size:20px;
+  color:var(--text);border-bottom:1px solid var(--line-strong);
+  padding-bottom:2px;margin-bottom:4px}
+.review-list{display:grid;gap:12px;margin-top:20px;text-align:left}
+.review-item{background:var(--panel-2);border:1px solid var(--line);
+  border-radius:14px;padding:16px}
+.review-item.rq{border-left:3px solid var(--good)}
+.review-item.rw{border-left:3px solid var(--bad)}
+.review-q{font-weight:700;margin-bottom:8px}
+.review-a{font-size:14px;margin:4px 0}
+.review-a.good{color:var(--good)}
+.review-a.bad{color:var(--bad)}
+.review-exp{font-size:13.5px;color:var(--muted);margin-top:8px;
+  padding-top:8px;border-top:1px dashed var(--line)}
+.toast-host{position:fixed;right:16px;bottom:16px;z-index:60;
+  display:flex;flex-direction:column;gap:10px;max-width:min(360px,90vw)}
+.toast{background:var(--panel);border:1px solid var(--line);
+  border-left:4px solid var(--accent);border-radius:12px;padding:13px 15px;
+  box-shadow:var(--shadow);display:flex;gap:11px;align-items:center;
+  animation:toastIn .4s both}
+.toast.out{animation:toastOut .35s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+.toast .t-ico{font-size:24px}
+.toast b{display:block;font-size:14.5px}
+.toast small{color:var(--muted);font-size:12.5px}
+.confetti-host{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
 @media(max-width:520px){
-  .brand-text span{ display:none; }
-  .hud{ width:100%; justify-content:flex-start; }
-  .stat{ padding:6px 10px; font-size:12.5px; }
-  .actions .btn{ flex:1; }
-}
-@media(prefers-reduced-motion:reduce){
-  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+  .brand-text span{display:none}
+  .hud{width:100%;justify-content:flex-start}
+  .stat{padding:6px 10px;font-size:12.5px}
+  .actions .btn{flex:1}
 }
 </style>
 </head>
 <body>
 <div class="bg-layer bg-grid"></div>
-<div class="bg-layer bg-scan"></div>
-<div class="bg-layer bg-vignette"></div>
-
-<header class="topbar wrap">
+<div class="wrap">
+<header class="topbar">
   <div class="brand" id="brandHome">
-    <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+    <svg class="brand-mark" viewBox="0 0 48 48">
       <defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#ffc06a"/><stop offset="1" stop-color="#e08a12"/>
       </linearGradient></defs>
-      <path d="M24 3 L42 10 V24 C42 34 34 42 24 45 C14 42 6 34 6 24 V10 Z" fill="url(#shg)" stroke="#7a4a00" stroke-width="1.5"/>
-      <path d="M15 24 l6 6 l13 -14" fill="none" stroke="#2a1c05" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M24 3 L42 10 V24 C42 34 34 42 24 45 C14 42 6 34 6 24 V10 Z"
+        fill="url(#shg)" stroke="#7a4a00" stroke-width="1.5"/>
+      <path d="M15 24 l6 6 l13 -14" fill="none" stroke="#2a1c05"
+        stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="brand-text"><b>Киберщит</b><span>обучение цифре</span></div>
+    <div class="brand-text"><b>Киберщит</b><span>обучение</span></div>
   </div>
   <div class="hud">
-    <div class="stat xp"><span class="ico">⭐</span><span id="xpVal">0</span>&nbsp;XP</div>
+    <div class="stat xp"><span class="ico">⭐</span><span id="xpVal">0</span> XP</div>
     <div class="stat"><span class="ico">🏅</span><span id="badgeCount">0/0</span></div>
     <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
     <button class="icon-btn" id="themeBtn" title="Тема">🌙</button>
   </div>
 </header>
 
-<main class="wrap">
-  <!-- ============ HOME ============ -->
-  <section id="screen-home" class="screen active">
-    <div class="hero">
-      <div class="hero-copy reveal">
-        <div class="kicker">// учебный полигон №01</div>
-        <h1>Научись<br>не попадаться.</h1>
-        <p class="lede">Интерактивный тренажёр цифровой гигиены: работаешь с ИИ, ловишь фишинг, разбираешься с вирусами и ставишь крепкие пароли. Каждый ответ — с понятным объяснением.</p>
-        <form class="name-form" id="nameForm">
-          <input class="input" id="playerName" placeholder="Как тебя зовут? (для сертификата)" maxlength="24" autocomplete="off">
-          <button class="btn btn-primary btn-lg" type="submit">Продолжить →</button>
-        </form>
-        <div class="hero-stats">
-          <div class="mini-stat"><b id="hsLevel">—</b><span>уровень</span></div>
-          <div class="mini-stat"><b id="hsDone">0/5</b><span>модули</span></div>
-          <div class="mini-stat"><b id="hsBadges">0</b><span>значки</span></div>
-        </div>
+<main>
+<section id="screen-home" class="screen active">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="kicker">// учебный полигон</div>
+      <h1>Научись <em>не попадаться</em>.</h1>
+      <p class="lede">Тренажёр цифровой гигиены: работа с ИИ, фишинг, вирусы, пароли. Каждый ответ — с объяснением.</p>
+      <form class="name-form" id="nameForm">
+        <input class="input" id="playerName" placeholder="Твоё имя (для сертификата)" maxlength="24" autocomplete="off">
+        <button class="btn btn-primary btn-lg" type="submit">Продолжить →</button>
+      </form>
+      <div class="hero-stats">
+        <div class="mini-stat"><b id="hsLevel">—</b><span>уровень</span></div>
+        <div class="mini-stat"><b id="hsDone">0/5</b><span>модули</span></div>
+        <div class="mini-stat"><b id="hsBadges">0</b><span>значки</span></div>
       </div>
-      <aside class="monitor reveal" style="animation-delay:.1s">
-        <div class="mon-head"><span class="dot"></span> Монитор угроз · live feed</div>
-        <ul class="threat-list" id="threatList"></ul>
-        <div class="spark" id="spark"></div>
-        <div class="divider"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <small class="muted">Защищённость сети</small>
-          <strong id="netScore" style="font-family:var(--font-mono)">--%</strong>
-        </div>
-      </aside>
     </div>
+    <aside class="monitor">
+      <div class="mon-head"><span class="dot"></span> Монитор угроз</div>
+      <ul class="threat-list" id="threatList"></ul>
+      <div class="spark" id="spark"></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <small class="muted">Защищённость сети</small>
+        <strong id="netScore" style="font-family:var(--font-mono)">--%</strong>
+      </div>
+    </aside>
+  </div>
+  <div class="section-title">
+    <h2>Модули обучения</h2>
+    <span class="pill">5 направлений</span>
+  </div>
+  <div class="modules" id="moduleGrid"></div>
+  <div class="section-title">
+    <h2>Достижения</h2>
+    <span class="pill" id="badgeSummary">собери все</span>
+  </div>
+  <div class="badges" id="badgeGrid"></div>
+  <p class="footer-note">Все примеры вымышлены. Прогресс хранится в твоём браузере.</p>
+</section>
 
-    <div class="section-title">
-      <h2>Модули обучения</h2>
-      <span class="pill">5 направлений · ~30 заданий</span>
-    </div>
-    <div class="modules" id="moduleGrid"></div>
-
-    <div class="section-title">
-      <h2>Достижения</h2>
-      <span class="pill" id="badgeSummary">собери все значки</span>
-    </div>
-    <div class="badges" id="badgeGrid"></div>
-
-    <p class="footer-note">Все примеры вымышлены. Игра работает офлайн, прогресс хранится только в твоём браузере.</p>
-  </section>
-
-  <!-- ============ PLAY ============ -->
-  <section id="screen-play" class="screen">
-    <div class="card" id="playCard"><!-- рендер задания --></div>
-  </section>
-
-  <!-- ============ RESULT ============ -->
-  <section id="screen-result" class="screen">
-    <div class="card" id="resultCard"><!-- итоги --></div>
-  </section>
-
-  <!-- ============ GAME OVER ============ -->
-  <section id="screen-gameover" class="screen">
-    <div class="card gameover" id="gameoverCard"></div>
-  </section>
-
-  <!-- ============ FINAL ============ -->
-  <section id="screen-final" class="screen">
-    <div class="card" id="finalCard"></div>
-  </section>
+<section id="screen-play" class="screen">
+  <div class="card" id="playCard"></div>
+</section>
+<section id="screen-result" class="screen">
+  <div class="card" id="resultCard"></div>
+</section>
+<section id="screen-gameover" class="screen">
+  <div class="card gameover" id="gameoverCard"></div>
+</section>
+<section id="screen-final" class="screen">
+  <div class="card" id="finalCard"></div>
+</section>
 </main>
-
+</div>
 <div class="toast-host" id="toastHost"></div>
 <canvas class="confetti-host" id="confettiCanvas"></canvas>
-
 <script>
 "use strict";
 (function(){
-/* =====================================================================
-   ХРАНИЛИЩЕ
-===================================================================== */
-const SAVE_KEY = "cybershit_save_v1";
-const DEFAULT_SAVE = () => ({
-  playerName:"", theme:"dark", sound:true, xp:0, level:1,
-  badges:{}, modules:{}, finalBest:null, seenIntro:false
+const SAVE_KEY="cybershit_save_v1";
+const DEFAULT_SAVE=()=>({
+  playerName:"",theme:"dark",sound:true,xp:0,level:1,
+  badges:{},modules:{},finalBest:null,seenIntro:false
 });
-let save = load();
+let save=load();
 function load(){
-  try{ const raw = localStorage.getItem(SAVE_KEY); if(!raw) return DEFAULT_SAVE();
-    return Object.assign(DEFAULT_SAVE(), JSON.parse(raw)); }
-  catch(e){ return DEFAULT_SAVE(); }
+  try{const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return DEFAULT_SAVE();
+    return Object.assign(DEFAULT_SAVE(),JSON.parse(raw));}
+  catch(e){return DEFAULT_SAVE();}
 }
-function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
-
-/* =====================================================================
-   AUDIO ENGINE (Web Audio API, синтез звуков)
-===================================================================== */
-const Sound = (()=>{
+function persist(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}
+}
+const Sound=(()=>{
   let ctx=null;
-  function ac(){ if(!ctx){ try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } return ctx; }
-  function resume(){ const c=ac(); if(c && c.state==="suspended") c.resume().catch(()=>{}); }
+  function ac(){
+    if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+    return ctx;
+  }
   function tone(freq,dur,type,gain,when){
-    if(!save.sound) return; const c=ac(); if(!c) return;
-    const t=(when||0)+c.currentTime; const o=c.createOscillator(); const g=c.createGain();
-    o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain||0.15,t+0.012);
+    if(!save.sound)return;const c=ac();if(!c)return;
+    const t=(when||0)+c.currentTime;
+    const o=c.createOscillator();const g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(gain||0.15,t+0.012);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+0.03);
+    o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+0.03);
   }
-  function noise(dur,gain,freq){
-    if(!save.sound) return; const c=ac(); if(!c) return;
-    const n=Math.floor(c.sampleRate*dur); const buf=c.createBuffer(1,n,c.sampleRate); const d=buf.getChannelData(0);
-    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
-    const src=c.createBufferSource(); src.buffer=buf;
-    const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1200;
-    const g=c.createGain(); g.gain.value=gain||0.12;
-    src.connect(f).connect(g).connect(c.destination); src.start();
-  }
-  return {
-    click(){ tone(420,0.05,"square",0.06); },
-    hover(){ tone(660,0.03,"sine",0.03); },
-    correct(){ [523,659,784].forEach((f,i)=>tone(f,0.14,"triangle",0.12,i*0.06)); },
-    wrong(){ tone(196,0.2,"sawtooth",0.12); tone(150,0.28,"sawtooth",0.1,0.05); },
-    partial(){ tone(440,0.12,"triangle",0.1); tone(560,0.14,"triangle",0.09,0.08); },
-    badge(){ [659,784,988,1319].forEach((f,i)=>tone(f,0.16,"sine",0.11,i*0.07)); },
-    win(){ [523,659,784,1046,1319].forEach((f,i)=>tone(f,0.2,"triangle",0.12,i*0.09)); },
-    lose(){ [392,330,262,196].forEach((f,i)=>tone(f,0.25,"sawtooth",0.11,i*0.12)); },
-    start(){ noise(0.12,0.08,900); tone(330,0.1,"sine",0.08); },
-    tick(){ tone(880,0.03,"square",0.04); }
+  return{
+    click(){tone(420,0.05,"square",0.06);},
+    hover(){tone(660,0.03,"sine",0.03);},
+    correct(){[523,659,784].forEach((f,i)=>tone(f,0.14,"triangle",0.12,i*0.06));},
+    wrong(){tone(196,0.2,"sawtooth",0.12);tone(150,0.28,"sawtooth",0.1,0.05);},
+    partial(){tone(440,0.12,"triangle",0.1);tone(560,0.14,"triangle",0.09,0.08);},
+    badge(){[659,784,988,1319].forEach((f,i)=>tone(f,0.16,"sine",0.11,i*0.07));},
+    win(){[523,659,784,1046,1319].forEach((f,i)=>tone(f,0.2,"triangle",0.12,i*0.09));},
+    lose(){[392,330,262,196].forEach((f,i)=>tone(f,0.25,"sawtooth",0.11,i*0.12));},
+    start(){tone(330,0.1,"sine",0.08);},
+    tick(){tone(880,0.03,"square",0.04);}
   };
 })();
-
-/* =====================================================================
-   КОНФЕТТИ
-===================================================================== */
-const Confetti = (()=>{
-  const canvas=document.getElementById("confettiCanvas"); const cx=canvas.getContext("2d");
-  let parts=[], raf=null;
-  function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
-  addEventListener("resize",resize); resize();
-  const COLORS=["#ffb454","#5ad19a","#5aa9ff","#ff6b6b","#ffd166","#e08a12"];
+const Confetti=(()=>{
+  const canvas=document.getElementById("confettiCanvas");
+  const cx=canvas.getContext("2d");
+  let parts=[],raf=null;
+  function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+  addEventListener("resize",resize);resize();
+  const COLORS=["#ffb454","#5ad19a","#5aa9ff","#ff6b6b","#ffd166"];
   function burst(n){
-    n=n||120; for(let i=0;i<n;i++){
-      parts.push({ x:innerWidth*Math.random(), y:-20-Math.random()*40,
-        vx:(Math.random()-0.5)*4, vy:2+Math.random()*4, size:5+Math.random()*7,
-        rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
-        col:COLORS[(Math.random()*COLORS.length)|0], life:1 });
+    n=n||120;
+    for(let i=0;i<n;i++){
+      parts.push({x:innerWidth*Math.random(),y:-20-Math.random()*40,
+        vx:(Math.random()-0.5)*4,vy:2+Math.random()*4,
+        size:5+Math.random()*7,rot:Math.random()*Math.PI,
+        vr:(Math.random()-0.5)*0.3,
+        col:COLORS[(Math.random()*COLORS.length)|0],life:1});
     }
-    if(!raf) loop();
+    if(!raf)loop();
   }
   function loop(){
     cx.clearRect(0,0,canvas.width,canvas.height);
-    parts.forEach(p=>{ p.vy+=0.06; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life-=0.004;
-      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.globalAlpha=Math.max(0,p.life);
-      cx.fillStyle=p.col; cx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); cx.restore(); });
-    parts=parts.filter(p=>p.y<innerHeight+30 && p.life>0);
-    if(parts.length){ raf=requestAnimationFrame(loop); } else { raf=null; cx.clearRect(0,0,canvas.width,canvas.height); }
+    parts.forEach(p=>{
+      p.vy+=0.06;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=0.004;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+      cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.col;
+      cx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);cx.restore();
+    });
+    parts=parts.filter(p=>p.y<innerHeight+30&&p.life>0);
+    if(parts.length){raf=requestAnimationFrame(loop);}
+    else{raf=null;cx.clearRect(0,0,canvas.width,canvas.height);}
   }
-  return { burst };
+  return{burst};
 })();
-
-/* =====================================================================
-   TOASTS
-===================================================================== */
 function toast(icon,title,sub){
   const host=document.getElementById("toastHost");
-  const el=document.createElement("div"); el.className="toast";
+  const el=document.createElement("div");el.className="toast";
   el.innerHTML=`<span class="t-ico">${icon}</span><div><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
   host.appendChild(el);
-  setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),350); }, 3400);
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),350);},3400);
 }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
-
-/* =====================================================================
-   ДОСТИЖЕНИЯ
-===================================================================== */
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+}
 const BADGES=[
-  {id:"first_prompt", icon:"✍️", name:"Первый промт", desc:"Прошёл задание про формулировку запроса."},
-  {id:"hallucination_hunter", icon:"👁️", name:"Охотник за галлюцинациями", desc:"Нашёл ложный факт в ответе ИИ."},
-  {id:"privacy_guard", icon:"🕵️", name:"Страж приватности", desc:"Не отправил личные данные боту."},
-  {id:"phish_master", icon:"🎣", name:"Охотник за фишингом", desc:"Разобрался с письмами мошенников."},
-  {id:"virus_slayer", icon:"🦠", name:"Убийца вирусов", desc:"Пережил атаку вредоноса."},
-  {id:"password_pro", icon:"🔐", name:"Мастер паролей", desc:"Создал действительно крепкий пароль."},
-  {id:"two_fa", icon:"🛡️", name:"Двойной щит", desc:"Включил двухфакторную защиту."},
-  {id:"backup_boss", icon:"💾", name:"Босс резервных копий", desc:"Запомнил правило трёх копий."},
-  {id:"exam_passed", icon:"🎓", name:"Экзамен пройден", desc:"Сдал финальный экзамен на 70%+."},
-  {id:"flawless", icon:"💯", name:"Безупречный", desc:"Прошёл модуль без единой потери жизни."},
+  {id:"first_prompt",icon:"✍️",name:"Первый промт",desc:"Собрал хороший промт."},
+  {id:"hallucination_hunter",icon:"👁️",name:"Охотник за галлюцинациями",desc:"Нашёл ложный факт."},
+  {id:"privacy_guard",icon:"🕵️",name:"Страж приватности",desc:"Не отправил личные данные боту."},
+  {id:"phish_master",icon:"🎣",name:"Охотник за фишингом",desc:"Разобрался с письмами."},
+  {id:"virus_slayer",icon:"🦠",name:"Убийца вирусов",desc:"Пережил атаку."},
+  {id:"password_pro",icon:"🔐",name:"Мастер паролей",desc:"Создал крепкий пароль."},
+  {id:"two_fa",icon:"🛡️",name:"Двойной щит",desc:"Включил 2FA."},
+  {id:"backup_boss",icon:"💾",name:"Босс бэкапов",desc:"Запомнил правило 3-2-1."},
+  {id:"exam_passed",icon:"🎓",name:"Экзамен пройден",desc:"Сдал экзамен на 70%+."},
+  {id:"flawless",icon:"💯",name:"Безупречный",desc:"Модуль без потерь жизни."},
 ];
-const badgeMap={}; BADGES.forEach(b=>badgeMap[b.id]=b);
+const badgeMap={};BADGES.forEach(b=>badgeMap[b.id]=b);
 function unlock(id){
-  if(save.badges[id]) return; save.badges[id]=Date.now();
+  if(save.badges[id])return;
+  save.badges[id]=Date.now();
   const b=badgeMap[id]||{icon:"🏆",name:id,desc:""};
-  toast(b.icon, "Новое достижение!", b.name+" — "+b.desc);
-  Sound.badge(); updateHUD(); renderHome();
+  toast(b.icon,"Новое достижение!",b.name);
+  Sound.badge();updateHUD();renderHome();
 }
-function countBadges(){ return Object.keys(save.badges).length; }
-
-/* =====================================================================
-   МОДУЛИ (метаданные)
-===================================================================== */
+function countBadges(){return Object.keys(save.badges).length;}
 const MODULES=[
-  {id:"ai", num:1, icon:"🤖", mc:"#5aa9ff", name:"ИИ-грамотность", tag:"Работа с нейросетями",
-   blurb:"Что ИИ умеет, чего не умеет, как писать промты, ловить галлюцинации и беречь приватность."},
-  {id:"malware", num:2, icon:"🦠", mc:"#ff6b6b", name:"Вирусы и вредоносное ПО", tag:"Зловредные программы",
-   blurb:"Виды угроз, признаки заражения, что делать при атаке и зачем нужны обновления."},
-  {id:"phishing", num:3, icon:"🎣", mc:"#ffd166", name:"Фишинг и соц. инженерия", tag:"Обман людей",
-   blurb:"Поддельные письма и сайты, звонок «из банка», проверка отправителя и ссылок."},
-  {id:"accounts", num:4, icon:"🔐", mc:"#5ad19a", name:"Пароли и аккаунты", tag:"Защита доступа",
-   blurb:"Живой индикатор пароля, генератор, двухфакторная защита и менеджер паролей."},
-  {id:"final", num:5, icon:"🎓", mc:"#ffb454", name:"Финальный экзамен", tag:"Всё сразу",
-   blurb:"15 случайных вопросов из всех модулей, таймер и настоящий сертификат.", exam:true},
+  {id:"ai",num:1,icon:"🤖",mc:"#5aa9ff",name:"ИИ-грамотность",tag:"Нейросети",
+   blurb:"Промты, галлюцинации, приватность."},
+  {id:"malware",num:2,icon:"🦠",mc:"#ff6b6b",name:"Вирусы и вредоносное ПО",tag:"Зловреды",
+   blurb:"Виды угроз, признаки заражения, что делать."},
+  {id:"phishing",num:3,icon:"🎣",mc:"#ffd166",name:"Фишинг и соц. инженерия",tag:"Обман",
+   blurb:"Поддельные письма, сайты, звонки."},
+  {id:"accounts",num:4,icon:"🔐",mc:"#5ad19a",name:"Пароли и аккаунты",tag:"Защита доступа",
+   blurb:"Пароли, 2FA, менеджер паролей, бэкапы."},
+  {id:"final",num:5,icon:"🎓",mc:"#ffb454",name:"Финальный экзамен",tag:"Всё сразу",
+   blurb:"15 случайных вопросов + сертификат.",exam:true},
 ];
-const moduleMap={}; MODULES.forEach(m=>moduleMap[m.id]=m);
-
+const moduleMap={};MODULES.forEach(m=>moduleMap[m.id]=m);
 function modState(id){
   const m=save.modules[id];
-  if(!m) return {best:0, bestOf:0, completed:false, perfect:false};
-  return {best:m.best||0, bestOf:m.bestOf||0, completed:!!m.completed, perfect:!!m.perfect};
+  if(!m)return{best:0,bestOf:0,completed:false,perfect:false};
+  return{best:m.best||0,bestOf:m.bestOf||0,completed:!!m.completed,perfect:!!m.perfect};
 }
 function recordModuleResult(id,score,max,perfect){
   const st=modState(id);
-  const prevBest=st.best, prevMax=st.bestOf;
-  save.modules[id]={ best: Math.max(prevBest,score), bestOf: Math.max(prevMax,max), completed:true, perfect: st.perfect || !!perfect };
+  save.modules[id]={
+    best:Math.max(st.best,score),
+    bestOf:Math.max(st.bestOf,max),
+    completed:true,
+    perfect:st.perfect||!!perfect
+  };
   persist();
 }
-
-/* =====================================================================
-   CONTENT: типы заданий и их обработчики
-===================================================================== */
-// Вспомогательный выбор варианта
-function pickCorrect(correctIdx){
-  return (host,q,onAnswer)=>{
-    const opts=q.options.map((o,i)=>({label:o.label,correct:i===correctIdx,explain:o.explain}));
-    buildOptions(host,opts,onAnswer);
-  };
-}
-function buildOptions(host,opts,onAnswer){
-  const wrap=document.createElement("div"); wrap.className="options";
-  const buttons=[];
-  opts.forEach((o,i)=>{
-    const b=document.createElement("button"); b.className="opt";
-    b.innerHTML=`<span class="opt-key">${String.fromCharCode(65+i)}</span><span>${esc(o.label)}</span>`;
-    b.addEventListener("click",()=>selectOne());
-    wrap.appendChild(b); buttons.push({el:b,data:o});
-  });
-  host.appendChild(wrap);
-  function selectOne(){
-    buttons.forEach(x=>x.el.disabled=true);
-    onAnswer([{chosen:true,correct:x.data.correct,label:x.data.label,explain:x.data.explain}]);
-  }
-}
-
-/* ---- Тип MCQ (множественный выбор) ---- */
-function renderMCQ(host,q,onAnswer){
-  const opts=q.options.map((o,i)=>({label:o.label,correct:i===q.answer,explain:o.explain}));
-  buildOptions(host,opts,onAnswer);
-}
-
-/* ---- Тип FILTER (приватность) ---- */
-function renderFilter(host,q,onAnswer){
-  const grid=document.createElement("div"); grid.className="filter-grid";
-  q.items.forEach(it=>{
-    const card=document.createElement("div"); card.className="fitem";
-    card.innerHTML=`<div class="fi-txt">${it.icon} ${esc(it.text)}</div>
-      <div class="fi-row"><button data-v="safe">✅ Отправить</button><button data-v="risky">🚫 Не отправлять</button></div>`;
-    const btns=card.querySelectorAll("button");
-    btns.forEach(btn=>btn.addEventListener("click",()=>{
-      btns.forEach(b=>b.classList.remove("sel-safe","sel-risky"));
-      btn.dataset.v==="safe"?btn.classList.add("sel-safe"):btn.classList.add("sel-risky");
-      it._choice=btn.dataset.v;
-    }));
-    grid.appendChild(card); it._card=card; it._btns=btns;
-  });
-  host.appendChild(grid);
-  const summary=document.createElement("div"); summary.className="filter-summary muted";
-  summary.textContent="Реши для каждой строки: можно ли её отправить чат-боту?";
-  host.appendChild(summary);
-  const submit=document.createElement("button"); submit.className="btn btn-primary btn-lg btn-block"; submit.style.marginTop="14px";
-  submit.textContent="Проверить мой фильтр 🔒";
-  host.appendChild(submit);
-  submit.addEventListener("click",()=>{
-    if(q.items.some(i=>!i._choice)){ toast("⚠️","Не всё решено","Отметь каждую строку."); return; }
-    const results=q.items.map(it=>{
-      const ok = it._choice === it.verdict;
-      it._card.classList.add(ok?"right":"wrong");
-      it._btns.forEach(b=>b.disabled=true);
-      return { chosen:true, correct:ok, label:it.text, explain:it.note };
-    });
-    // подсказка по общему правилу
-    const allSafe=q.items.every(i=>i.verdict==="safe");
-    const tip = allSafe ? "" : "";
-    onAnswer(results,{tip: q.tip});
-  });
-}
-
-/* ---- Тип SORTER (письма) ---- */
-function renderSorter(host,q,onAnswer){
-  const placed=[]; // {email, zone:'real'|'phish'}
-  const mailer=document.createElement("div"); mailer.className="mailer";
-  const realZone=document.createElement("div"); realZone.className="dropzone dz-real";
-  realZone.innerHTML='<div class="dz-label">✅ Реальное письмо</div>';
-  const phishZone=document.createElement("div"); phishZone.className="dropzone dz-phish";
-  phishZone.innerHTML='<div class="dz-label">🎣 Фишинг</div>';
-  const tray=document.createElement("div"); tray.className="tray";
-  mailer.append(realZone,tray,phishZone);
-  // порядок: реальные слева, фишинг справа, лоток между ними сверху
-  mailer.innerHTML=''; mailer.append(tray,realZone,phishZone);
-  host.appendChild(mailer);
-
-  // мобильная версия
-  const mob=document.createElement("div"); mob.className="mobile-sort";
-  host.appendChild(mob);
-
-  q.emails.forEach(em=>{
-    const makeCard=()=>{
-      const c=document.createElement("div"); c.className="email-card"; c.draggable=true;
-      c.innerHTML=`<div class="ec-from">От: ${esc(em.from)}</div><div class="ec-subj">${esc(em.subject)}</div><div class="ec-hint">${esc(em.snippet)}</div>`;
-      c.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain",em.id); c.classList.add("dragging"); });
-      c.addEventListener("dragend",()=>c.classList.remove("dragging"));
-      em._card=c; return c;
-    };
-    tray.appendChild(makeCard());
-    // моб
-    const m=document.createElement("div"); m.className="mob-mail";
-    m.innerHTML=`<div class="ec-from">От: ${esc(em.from)}</div><div class="ec-subj">${esc(em.subject)}</div><div class="ec-hint">${esc(em.snippet)}</div>
-      <div class="mob-actions"><button class="safe">✅ реальное</button><button class="phish">🎣 фишинг</button></div>`;
-    const sb=m.querySelector(".safe"), pb=m.querySelector(".phish");
-    sb.onclick=()=>placeMob(em,"real",sb,pb,m);
-    pb.onclick=()=>placeMob(em,"phish",sb,pb,m);
-    em._mob=m; em._mobBtns=[sb,pb]; mob.appendChild(m);
-  });
-  function placeMob(em,zone,sb,pb,m){
-    if(em._placed) return;
-    em._placed=zone; m.classList.add("resolved");
-    (zone==="real"?sb:pb).classList.add(zone==="real"?"on-t":"on-f");
-    (zone==="real"?pb:sb).style.opacity=".3";
-    placed.push({em,zone});
-    checkAll();
-  }
-  [realZone,phishZone].forEach(z=>{
-    z.addEventListener("dragover",e=>{ e.preventDefault(); z.classList.add("over"); });
-    z.addEventListener("dragleave",()=>z.classList.remove("over"));
-    z.addEventListener("drop",e=>{
-      e.preventDefault(); z.classList.remove("over");
-      const id=e.dataTransfer.getData("text/plain");
-      const em=q.emails.find(x=>x.id===id);
-      if(!em||em._placed) return;
-      const zone=z===realZone?"real":"phish";
-      em._placed=zone; em._card.remove();
-      em._card.classList.add(zone==="real"?"placed-ok":"placed-bad");
-      z.appendChild(em._card);
-      placed.push({em,zone});
-      // синхрон моб
-      const sb=em._mobBtns[0],pb=em._mobBtns[1];
-      em._mob.classList.add("resolved");
-      (zone==="real"?sb:pb).classList.add(zone==="real"?"on-t":"on-f");
-      (zone==="real"?pb:sb).style.opacity=".3";
-      checkAll();
-    });
-  });
-  const hint=document.createElement("p"); hint.className="filter-summary muted";
-  hint.textContent="Перетащи каждое письмо в нужную корзину (или жми кнопки на телефоне).";
-  host.appendChild(hint);
-  function checkAll(){
-    if(placed.length===q.emails.length){
-      const results=placed.map(p=>{
-        const ok=p.zone===p.em.verdict;
-        return { chosen:true, correct:ok, label:p.em.subject, explain:p.em.note };
-      });
-      onAnswer(results,{tip:q.tip});
-    }
-  }
-}
-
-/* ---- Тип DIALOG (соц-инженерия) ---- */
-function renderDialog(host,q,onAnswer){
-  const frame=document.createElement("div"); frame.className="phone-frame";
-  frame.innerHTML=`<div class="call-bar"><div class="call-avatar">☎️</div><div class="call-meta"><b>+7 900 000-00-00</b><span>«Служба безопасности банка»</span></div></div>`;
-  const log=document.createElement("div"); frame.appendChild(log);
-  host.appendChild(frame);
-  let step=0;
-  function pushBubble(text,who){
-    const b=document.createElement("div"); b.className="bubble "+who; b.textContent=text;
-    log.appendChild(b); b.scrollIntoView&&b.scrollIntoView({behavior:"smooth",block:"nearest"});
-  }
-  function showStep(){
-    const node=q.script[step];
-    if(node.say){ pushBubble(node.say,"scammer"); }
-    if(step>=q.script.length){ finish(); return; }
-    if(node.choices){
-      const optWrap=document.createElement("div"); optWrap.className="dialog-opts";
-      node.choices.forEach(ch=>{
-        const b=document.createElement("button"); b.className="opt";
-        b.innerHTML=`<span class="opt-key">${ch.key}</span><span>${esc(ch.label)}</span>`;
-        b.onclick=()=>{
-          optWrap.querySelectorAll("button").forEach(x=>x.disabled=true);
-          pushBubble(ch.label,"you");
-          ch.results.forEach(r=>results.push(r));
-          if(ch.next!=null){ step=ch.next; setTimeout(showStep,450); }
-          else { finished=true; setTimeout(finish,450); }
-        };
-        optWrap.appendChild(b);
-      });
-      log.appendChild(optWrap);
-    } else {
-      step++; setTimeout(showStep,500);
-    }
-  }
-  const results=[]; let finished=false;
-  function finish(){
-    if(finished) return; finished=true;
-    onAnswer(results,{tip:q.tip});
-  }
-  showStep();
-}
-
-/* ---- Тип STEPS (квест при заражении) ---- */
-function renderSteps(host,q,onAnswer){
-  const wrap=document.createElement("div"); wrap.className="steps";
-  q.order.forEach(st=>{
-    const row=document.createElement("div"); row.className="step";
-    row.innerHTML=`<div class="step-num"></div><div class="step-body"><b>${esc(st.title)}</b><small>${esc(st.detail)}</small></div>`;
-    wrap.appendChild(row); st._el=row;
-  });
-  host.appendChild(wrap);
-  const poolBox=document.createElement("div"); poolBox.className="options"; poolBox.style.marginTop="16px";
-  host.appendChild(poolBox);
-  let idx=0;
-  function refreshPool(){
-    poolBox.innerHTML="";
-    q.pool.slice(idx,idx+3).forEach(item=>{
-      const b=document.createElement("button"); b.className="opt";
-      b.innerHTML=`<span class="opt-key">▸</span><span>${esc(item.title)}</span>`;
-      b.onclick=()=>choose(item);
-      poolBox.appendChild(b);
-    });
-    if(idx>=q.order.length){ /* done */ }
-  }
-  function choose(item){
-    const expected=q.order[idx];
-    if(item===expected){
-      item._el.classList.add("done"); idx++;
-      poolBox.querySelectorAll("button").forEach(x=>x.disabled=true);
-      if(idx<q.order.length){ q.order[idx]._el.classList.add("active"); }
-      refreshPool();
-      if(idx>=q.order.length){
-        const res=q.order.map(o=>({chosen:true,correct:true,label:o.title,explain:o.detail}));
-        onAnswer(res,{tip:q.tip});
-      }
-    } else {
-      // неверный шаг — подсветим правильный
-      poolBox.querySelectorAll("button").forEach(x=>x.disabled=true);
-      expected._el.classList.add("active");
-      const res=[{chosen:true,correct:false,label:item.title,explain:`Это не следующий шаг. Сейчас нужно: «${expected.title}».`,partial:true}];
-      onAnswer(res,{tip:q.tip,wrong:true});
-    }
-  }
-  if(q.order[0]) q.order[0]._el.classList.add("active");
-  refreshPool();
-}
-
-/* ---- Тип QUIZ (верно/неверно) ---- */
-function renderQuiz(host,q,onAnswer){
-  const grid=document.createElement("div"); grid.className="quiz-grid";
-  q.rows.forEach(r=>{
-    const row=document.createElement("div"); row.className="qrow";
-    row.innerHTML=`<div class="qt">${esc(r.q)}</div><div class="toggle"><button data-v="t">Верно</button><button data-v="f">Неверно</button></div>`;
-    const tb=row.querySelectorAll("button");
-    tb.forEach(btn=>btn.onclick=()=>{
-      tb.forEach(b=>b.classList.remove("on-t","on-f"));
-      btn.classList.add(btn.dataset.v==="t"?"on-t":"on-f"); r._v=btn.dataset.v;
-    });
-    grid.appendChild(row); r._tb=tb;
-  });
-  host.appendChild(grid);
-  const submit=document.createElement("button"); submit.className="btn btn-primary btn-lg btn-block"; submit.style.marginTop="14px";
-  submit.textContent="Ответить на викторину 🧩"; host.appendChild(submit);
-  submit.onclick=()=>{
-    if(q.rows.some(r=>!r._v)){ toast("⚠️","Не все отмечены","Выбери верно/неверно в каждом пункте."); return; }
-    const res=q.rows.map(r=>{
-      const ok=(r._v==="t")===r.truth;
-      r._tb.forEach(b=>b.disabled=true);
-      return { chosen:true, correct:ok, label:r.q, explain:r.note };
-    });
-    onAnswer(res,{tip:q.tip});
-  };
-}
-
-/* ---- Тип PASSWORD_LAB (живой индикатор + цель) ---- */
-function strengthInfo(v){
-  let score=0; const checks={len:v.length>=12, upper:/[A-Z]/.test(v), lower:/[a-z]/.test(v), digit:/\d/.test(v), symbol:/[^A-Za-z0-9]/.test(v)};
-  score += v.length>=12?1:0; score += v.length>=16?1:0;
-  ["upper","lower","digit","symbol"].forEach(k=>score+=checks[k]?1:0);
-  if(/^(?:123|abc|qwerty)/i.test(v)) score=Math.min(score,2);
-  if(v.toLowerCase() in {} ) {} // noop
-  let label,col,pct;
-  if(v.length===0){label="—";col="var(--dim)";pct=0;}
-  else if(score<=2){label="Слабый";col="var(--bad)";pct=25;}
-  else if(score<=3){label="Средний";col="var(--warn)";pct=55;}
-  else if(score<=4){label="Хороший";col="var(--info)";pct=80;}
-  else {label="Крепкий 💪";col="var(--good)";pct=100;}
-  return {score,label,col,pct,checks,v};
-}
-function renderPasswordLab(host,q,onAnswer){
-  const lab=document.createElement("div"); lab.className="pass-lab";
-  lab.innerHTML=`
-    <input class="input pass-input" id="pwField" type="text" placeholder="Придумай пароль..." autocomplete="off" spellcheck="false">
-    <div class="strength-meter"><i id="pwMeter"></i></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span class="strength-word" id="pwWord">—</span>
-      <span class="tag" id="pwLen">0 символов</span>
-    </div>
-    <ul class="checklist" id="pwChecks">
-      <li data-k="len"><span>○</span> 12+ символов (лучше 16)</li>
-      <li data-k="upper"><span>○</span> Заглавные буквы A–Z</li>
-      <li data-k="lower"><span>○</span> Строчные буквы a–z</li>
-      <li data-k="digit"><span>○</span> Цифры 0–9</li>
-      <li data-k="symbol"><span>○</span> Спецсимволы (! @ # $ % …)</li>
-    </ul>
-    <button class="btn btn-primary btn-lg btn-block" id="pwSubmit">Проверить пароль 🛡️</button>
-    <p class="muted" style="font-size:13px">Цель: собрать пароль уровня «Крепкий». Он должен быть уникальным — никогда не используй один пароль везде.</p>`;
-  host.appendChild(lab);
-  const field=lab.querySelector("#pwField"), meter=lab.querySelector("#pwMeter"),
-        word=lab.querySelector("#pwWord"), lenEl=lab.querySelector("#pwLen"),
-        checks=lab.querySelectorAll("#pwChecks li"), submit=lab.querySelector("#pwSubmit");
-  let answered=false;
-  function update(){
-    const info=strengthInfo(field.value);
-    meter.style.width=info.pct+"%"; meter.style.background=info.col;
-    word.textContent=info.label; word.style.color=info.col;
-    lenEl.textContent=field.value.length+" симв.";
-    checks.forEach(li=>{ const k=li.dataset.k; const met=k==="len"?info.checks.len:info.checks[k];
-      li.classList.toggle("met",!!met); li.querySelector("span").textContent=met?"●":"○"; });
-  }
-  field.addEventListener("input",update);
-  submit.addEventListener("click",()=>{
-    if(answered) return;
-    const info=strengthInfo(field.value);
-    if(info.score<5){
-      answered=true;
-      const res=[{chosen:true,correct:false,label:field.value||"(пусто)",explain:"Пока слишком просто. Добавь длину (16+) и все четыре типа символов.",partial:true}];
-      onAnswer(res,{tip:q.tip,wrong:true});
-      return;
-    }
-    answered=true;
-    const res=[{chosen:true,correct:true,label:"Крепкий пароль создан",explain:"Отличная работа! Такой набор почти невозможно подобрать перебором."}];
-    onAnswer(res,{tip:q.tip,badge:"password_pro"});
-  });
-  update();
-}
-
-/* ---- Тип GENERATOR ---- */
-function genPassword(len,o){
-  let chars="abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
-  if(o.digits) chars+="23456789";
-  if(o.symbols) chars+="!@#$%^&*-_=+?. ";
-  if(o.lowerOnly) chars="abcdefghijkmnopqrstuvwxyz";
-  const arr=new Uint32Array(len); crypto.getRandomValues(arr);
-  let out=""; for(let i=0;i<len;i++) out+=chars[arr[i]%chars.length];
-  return out;
-}
-function renderGenerator(host,q,onAnswer){
-  const box=document.createElement("div"); box.className="gen-box";
-  box.innerHTML=`
-    <div class="gen-value" id="genVal">…</div>
-    <div class="gen-controls">
-      <div class="range-wrap"><span class="tag">Длина</span><input type="range" id="genLen" min="8" max="32" value="16"><b id="genLenV">16</b></div>
-      <label class="switch"><input type="checkbox" id="genDig" checked> цифры</label>
-      <label class="switch"><input type="checkbox" id="genSym" checked> символы</label>
-      <label class="switch"><input type="checkbox" id="genPass"> passphrase (кодовую фразу)</label>
-    </div>
-    <div class="gen-controls">
-      <button class="btn btn-info" id="genRegen">↻ Сгенерировать</button>
-      <button class="btn" id="genCopy">📋 Скопировать</button>
-    </div>
-    <p class="muted" style="font-size:13px;margin-top:10px">Совет: длинная фраза из 4–5 случайных слов («Кофе_Ёжик_Океан_37») запоминается легко и ломается долго. Храни такие пароли в менеджере, а не в голове и заметках.</p>
-    <button class="btn btn-primary btn-lg btn-block" id="genOk" style="margin-top:12px">Понятно, запомню ✅</button>`;
-  host.appendChild(box);
-  const val=box.querySelector("#genVal"), len=box.querySelector("#genLen"), lenV=box.querySelector("#genLenV"),
-        dig=box.querySelector("#genDig"), sym=box.querySelector("#genSym"), pass=box.querySelector("#genPass");
-  const WORDS=["кофе","ёжик","океан","лампа","трактор","вишня","космос","тюлень","компас","гриб","маяк","орех","пингвин","радуга","сахар","термин","угол","флаг","хомут","цветок"];
-  function regen(){
-    if(pass.checked){
-      const words=[]; const arr=new Uint32Array(4); crypto.getRandomValues(arr);
-      for(let i=0;i<4;i++) words.push(WORDS[arr[i]%WORDS.length][0].toUpperCase()+WORDS[arr[i]%WORDS.length].slice(1));
-      val.textContent=words.join("_")+"_"+(10+ (crypto.getRandomValues(new Uint32Array(1))[0]%90));
-    } else {
-      val.textContent=genPassword(+len.value,{digits:dig.checked,symbols:sym.checked});
-    }
-  }
-  len.addEventListener("input",()=>{lenV.textContent=len.value;regen();});
-  [dig,sym,pass].forEach(c=>c.addEventListener("change",regen));
-  box.querySelector("#genRegen").onclick=regen;
-  box.querySelector("#genCopy").onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(val.textContent).then(()=>toast("📋","Скопировано")).catch(()=>toast("ℹ️","Скопируй вручную")); regen(); };
-  box.querySelector("#genOk").onclick=()=>{
-    onAnswer([{chosen:true,correct:true,label:"Генератор освоен",explain:"Теперь у тебя есть инструмент для уникальных сложных паролей."}],{tip:q.tip,badge:"password_pro"});
-  };
-  regen();
-}
-
-/* ---- Тип HALLUCINATION ---- */
-function renderHallucination(host,q,onAnswer){
-  const ans=document.createElement("div"); ans.className="ai-answer";
-  ans.innerHTML=q.segments.map(seg=> seg.mark
-    ? `<mark data-id="${seg.id}" tabindex="0">${esc(seg.text)}</mark>`
-    : esc(seg.text)).join("");
-  host.appendChild(ans);
-  const note=document.createElement("p"); note.className="filter-summary muted";
-  note.textContent="Один фрагмент содержит недостоверный факт. Нажми на сомнительный кусок текста.";
-  host.appendChild(note);
-  const marks=ans.querySelectorAll("mark");
-  marks.forEach(m=>m.addEventListener("click",()=>{
-    marks.forEach(x=>x.disabled);
-    const guilty=m.dataset.id===q.guiltyId;
-    m.classList.add(guilty?"guilty":"innocent");
-    const g=ans.querySelector(`mark[data-id="${q.guiltyId}"]`); if(!guilty&&g) g.classList.add("guilty");
-    onAnswer([{chosen:true,correct:guilty,label:q.factLabel,explain:q.explain}],{tip:q.tip,badge:guilty?"hallucination_hunter":null});
-  }));
-}
-
-/* ---- Тип SOURCE_REVIEW ---- */
-function renderSources(host,q,onAnswer){
-  const list=document.createElement("div"); list.className="src-list";
-  q.sources.forEach(src=>{
-    const row=document.createElement("div"); row.className="src";
-    row.innerHTML=`<div class="src-url">🔗 ${esc(src.url)}</div><div class="src-verdict muted">${esc(src.context)}</div>
-      <div class="mob-actions" style="margin-top:8px">
-        <button class="safe">✅ Достоверно</button><button class="phish">❌ Проверить ещё</button>
-      </div>`;
-    const sb=row.querySelector(".safe"),pb=row.querySelector(".phish");
-    src._verdict=null;
-    sb.onclick=()=>{ if(src._verdict)return; src._verdict=sb.classList.contains("on-t")?null:true; decide(true,row,sb,pb); };
-    pb.onclick=()=>{ if(src._verdict)return; decide(false,row,sb,pb); };
-    function decide(isTrust,row,sb,pb){
-      src._verdict=isTrust; row.classList.add("resolved");
-      sb.classList.toggle("on-t",isTrust); pb.classList.toggle("on-f",!isTrust);
-      const good=isTrust===src.trustworthy;
-      row.style.borderLeft=`3px solid ${good?"var(--good)":"var(--bad)"}`;
-      const vd=row.querySelector(".src-verdict");
-      vd.innerHTML=`<b style="color:${good?'var(--good)':'var(--bad)'}">${good?"✔ Верно":"✘ Ошибся"}</b> — ${esc(src.note)}`;
-      checkDone();
-    }
-    list.appendChild(row);
-  });
-  host.appendChild(list);
-  const hint=document.createElement("p"); hint.className="filter-summary muted";
-  hint.textContent="Для каждого источника реши: доверяем или проверяем дальше?"; host.appendChild(hint);
-  function checkDone(){
-    if(q.sources.every(s=>s._verdict!==null)){
-      const res=q.sources.map(s=>({chosen:true,correct:(s._verdict===s.trustworthy),label:s.url,explain:s.note}));
-      onAnswer(res,{tip:q.tip,badge:"hallucination_hunter"});
-    }
-  }
-}
-
-/* ---- Тип PROMPT_SIM (мини-симулятор промта) ---- */
-function renderPromptSim(host,q,onAnswer){
-  const box=document.createElement("div"); box.className="gen-box";
-  box.innerHTML=`
-    <p class="muted" style="font-size:13px;margin-bottom:10px">Собери хороший промт для задачи: <b>${esc(q.task)}</b>. Выбери недостающие детали.</p>
-    <textarea class="input" id="prBase" rows="2" style="width:100%">${esc(q.base)}</textarea>
-    <div class="options" style="margin-top:12px" id="prOpts"></div>
-    <button class="btn btn-primary btn-lg btn-block" id="prGo" style="margin-top:12px">Отправить промт ✨</button>`;
-  host.appendChild(box);
-  const base=box.querySelector("#prBase"), optsWrap=box.querySelector("#prOpts"), go=box.querySelector("#prGo");
-  const picked=new Set();
-  q.ingredients.forEach(ing=>{
-    const b=document.createElement("button"); b.className="opt";
-    b.innerHTML=`<span class="opt-key">${ing.good?"＋":"－"}</span><span>${esc(ing.label)}</span>`;
-    b.onclick=()=>{ if(picked.has(ing.id)){picked.delete(ing.id);b.classList.remove("correct");} else {picked.add(ing.id);b.classList.add(ing.good?"correct":"wrong");} };
-    optsWrap.appendChild(b);
-  });
-  go.onclick=()=>{
-    if(picked.size===0){ toast("⚠️","Пусто","Добавь хотя бы одну деталь."); return; }
-    const res=[...picked].map(id=>{ const ing=q.ingredients.find(x=>x.id===id);
-      return {chosen:true,correct:ing.good,label:ing.label,explain:ing.explain}; });
-    const anyBad=res.some(r=>!r.correct);
-    onAnswer(res,{tip:q.tip,badge:anyBad?null:"first_prompt"});
-  };
-}
-
-/* Карта типов -> рендеры */
-const RENDERERS={
-  mcq:renderMCQ, filter:renderFilter, sorter:renderSorter, dialog:renderDialog,
-  steps:renderSteps, quiz:renderQuiz, password_lab:renderPasswordLab, generator:renderGenerator,
-  hallucination:renderHallucination, source_review:renderSources, prompt_sim:renderPromptSim
-};
-const TYPE_LABEL={
-  mcq:"Выбор ответа", filter:"Фильтр приватности", sorter:"Сортировка писем", dialog:"Диалог",
-  steps:"Пошаговый план", quiz:"Верно / неверно", password_lab:"Лаборатория паролей",
-  generator:"Генератор", hallucination:"Поиск галлюцинации", source_review:"Проверка источников",
-  prompt_sim:"Конструктор промта"
-};
-
-/* =====================================================================
-   BANK: все задания модулей
-===================================================================== */
 const AI_TASKS=[
-  {type:"mcq", title:"Что такое ИИ?", scenario:"Тебе предлагают сервис «искусственный интеллект». Как лучше всего понять, что это такое на самом деле?", options:[
-    {label:"Машина, которая думает так же, как человек, и обладает сознанием и чувствами.",explain:"Нет. Современные модели — статистические системы, у них нет сознания, желаний и понимания мира."},
-    {label:"Программа, обученная на огромном массиве данных предсказывать наиболее вероятное продолжение текста или картинки.",explain:"Да. Это точное определение: модель учится закономерностям и выдаёт правдоподобный результат, но не «понимает» его."},
-    {label:"Волшебный оракул, который всегда знает правду и никогда не ошибается.",explain:"Нет. ИИ регулярно ошибается и придумывает факты — относиться к нему надо критически."},
-    {label:"Человек, удалённо отвечающий тебе через интернет.",explain:"Нет. Ответы формирует алгоритм, а не живой оператор."}], answer:1, tip:"ИИ — это мощный калькулятор вероятностей, а не разум. Он хорош в черновиках и шаблонах, но не заменяет проверку и ответственное решение."},
-
-  {type:"prompt_sim", task:"Пост об онлайн-безопасности для Instagram", base:"напиши текст", ingredients:[
-    {id:"platform",label:"«для Instagram» — указание площадки",good:true,explain:"Площадка задаёт формат: длина, стиль подачи, хештеги."},
-    {id:"audience",label:"«для родителей подростков» — аудитория",good:true,explain:"Ясная аудитория меняет язык и примеры."},
-    {id:"tone",label:"«тон дружелюбный, без паники»",good:true,explain:"Тон помогает получить нужный характер текста."},
-    {id:"structure",label:"«3 абзаца, без эмодзи, добавь 5 хештегов»",good:true,explain:"Структура и ограничения дают управляемый результат."},
-    {id:"nothing",label:"ничего больше не добавлять",good:false,explain:"Просто «напиши текст» даёт расплывчатый шаблонный ответ."}], tip:"Правило хорошего промта: роль + задача + аудитория + формат + ограничения. Чем конкретнее запрос, тем полезнее ответ. ❌ «напиши текст» → ✅ «напиши пост для Instagram о безопасности, тон дружелюбный, 3 абзаца, без эмодзи, 5 хештегов»."},
-
-  {type:"hallucination", factLabel:"Ложный исторический факт", segments:[
-    {text:"Пушкин родился ",mark:false},{text:"в Москве в 1799 году",mark:true,id:"s1"},{text:", окончил Лицей в Царском Селе и стал великим поэтом. Его первый большой успех принесла поэма ",mark:false},{text:"«Руслан и Людмила»",mark:true,id:"s2"},{text:". Пушкин также был известен тем, что ",mark:false},{text:"лично руководил строительством Транссибирской магистрали",mark:true,id:"s3"},{text:" и дружил с декабристами.",mark:false}],
-    guiltyId:"s3",
-    explain:"Важная дата верна (Москва, 1799), «Руслан и Людмила» — тоже правда. Но Транссиб построили уже после смерти Пушкина (начали в 1891 г.), а сам он жил в XIX веке. Это классическая галлюцинация: уверенный тон + выдуманный факт. Всегда сверяй даты, имена и «удивительные» утверждения с независимым источником.",
-    tip:"ИИ говорит уверенно даже когда ошибается. Правило: любой факт, от которого зависит решение, проверяй в первоисточнике."},
-
-  {type:"filter", items:[
-    {icon:"🔢",text:"Номер банковской карты и CVV",verdict:"risky",note:"Реквизиты карты нельзя никому отправлять — ни человеку, ни боту."},
-    {icon:"📄",text:"Фото паспорта и ИНН",verdict:"risky",note:"Документы — прямой путь к краже личности."},
-    {icon:"🔑",text:"Пароль от рабочего аккаунта",verdict:"risky",note:"Пароли не пишут нигде кроме менеджера паролей."},
-    {icon:"🏥",text:"Подробный медицинский диагноз",verdict:"risky",note:"Чувствительные данные здоровья остаются приватными."},
-    {icon:"🏠",text:"Домашний адрес и график отсутствия дома",verdict:"risky",note:"Такие сведения опасны и для живого собеседника."},
-    {icon:"📝",text:"Черновик делового письма без личных данных",verdict:"safe",note:"Обезличенный рабочий текст — нормально."},
-    {icon:"🧮",text:"Объяснить, как решить школьную задачу по математике",verdict:"safe",note:"Типовой учебный вопрос — безопасен."},
-    {icon:"🍳",text:"Рецепт борща",verdict:"safe",note:"Открытая информация, которой никто не злоупотребит."}],
-    tip:"В чат-бот НЕЛЬЗЯ отправлять: паспортные данные, пароли, номер карты/CVV, домашний адрес, медицинские диагнозы, коммерческую тайну. Даже если бот «полезный» — эти данные могут уйти на серверы третьих лиц."},
-
-  {type:"source_review", sources:[
-    {url:"https://ru.wikipedia.org/wiki/Пушкин,_Александр_Сергеевич",context:"Биографическая справка",trustworthy:true,note:"Крупный энциклопедический проект с редактированием сообщества — хорошая точка старта, но сверяй с источниками."},
-    {url:"http://xn--80ak6aa92e.com/super-news",context:"«Сенсационная новость»",trustworthy:false,note:"Подозрительный домен с кириллицей в punycode и словом «super-news» — типичный признак фейка."},
-    {url:"https://example.gov.ru/oficialnoe-soobschenie",context:"Государственный источник",trustworthy:true,note:"Домены .gov/.gov.ru принадлежат госструктурам — обычно надёжны."},
-    {url:"https://forum-anonymous.example.net/thread?id=99",context:"Форум анонимных пользователей",trustworthy:false,note:"Анонимные форумы — место мнений, а не фактов; проверять обязательно."},
-    {url:"https://www.ncbi.nlm.nih.gov/pmc/articles/XXXX",context:"Научная база PubMed",trustworthy:true,note:"PubMed — научная база NIH, авторитетный источник для медицинских фактов."}],
-    tip:"Источник важнее самого факта. Проверяй домен (.gov/.edu/org vs random.site), дату публикации, автора и наличие перекрёстных подтверждений. Если ИИ ссылается на «статью» — открой её сам и убедись, что она существует."},
-
-  {type:"mcq", title:"Пределы возможностей", scenario:"Какой задачей ИИ сегодня занимается хуже всего и требует человеческого контроля?", options:[
-    {label:"Составить список покупок из рецепта.",explain:"С этим справляется отлично."},
-    {label:"Написать шаблон вежливого отказа клиенту.",explain:"Тоже хорошо получается."},
-    {label:"Принять юридически значимое решение и гарантировать, что каждый факт в нём верен.",explain:"Да. Модель может выдать правдоподобную, но ошибочную информацию; ответственность и проверка — на человеке."},
-    {label:"Перевести короткую фразу на другой язык.",explain:"Обычно decently справляется."}], answer:2, tip:"ИИ не несёт ответственности и не гарантирует достоверность. Там, где цена ошибки высока (юридика, медицина, финансы, безопасность), нужен контроль человека и проверка источников."}
+  {type:"mcq",title:"Что такое ИИ?",
+   scenario:"Как лучше всего понять, что такое ИИ на самом деле?",
+   options:[
+    {label:"Машина, которая думает как человек, с сознанием и чувствами.",
+     explain:"Нет. Современные модели — статистические системы."},
+    {label:"Программа, обученная на данных предсказывать наиболее вероятное продолжение.",
+     explain:"Да. Модель учится закономерностям и выдаёт правдоподобный результат."},
+    {label:"Волшебный оракул, который всегда знает правду.",
+     explain:"Нет. ИИ регулярно ошибается."},
+    {label:"Человек, удалённо отвечающий через интернет.",
+     explain:"Нет. Ответы формирует алгоритм."}],
+   answer:1,
+   tip:"ИИ — калькулятор вероятностей, а не разум. Проверяй факты."},
+  {type:"mcq",title:"Пределы возможностей",
+   scenario:"С какой задачей ИИ справляется хуже всего?",
+   options:[
+    {label:"Составить список покупок.",explain:"С этим справляется отлично."},
+    {label:"Написать шаблон вежливого ответа.",explain:"Тоже хорошо."},
+    {label:"Принять юридически значимое решение и гарантировать факты.",
+     explain:"Да. Модель может выдать ошибочную информацию."},
+    {label:"Перевести короткую фразу.",explain:"Обычно справляется."}],
+   answer:2,
+   tip:"Там, где цена ошибки высока — нужен контроль человека."},
+  {type:"mcq",title:"Хороший промт",
+   scenario:"Какой промт даст лучший результат?",
+   options:[
+    {label:"«напиши текст»",
+     explain:"Слишком расплывчато — получишь шаблонный ответ."},
+    {label:"«напиши пост для Instagram о безопасности, тон дружелюбный, 3 абзаца, без эмодзи, 5 хештегов»",
+     explain:"Да! Роль + задача + аудитория + формат + ограничения."},
+    {label:"«сделай что-нибудь крутое»",
+     explain:"Слишком абстрактно."},
+    {label:"«ответь на вопрос»",
+     explain:"Неясно, какой вопрос и в каком формате."}],
+   answer:1,
+   tip:"Правило хорошего промта: роль + задача + аудитория + формат + ограничения."},
+  {type:"filter",
+   items:[
+    {icon:"🔢",text:"Номер банковской карты и CVV",verdict:"risky",
+     note:"Реквизиты карты нельзя никому отправлять."},
+    {icon:"📄",text:"Фото паспорта и ИНН",verdict:"risky",
+     note:"Документы — прямой путь к краже личности."},
+    {icon:"🔑",text:"Пароль от рабочего аккаунта",verdict:"risky",
+     note:"Пароли не пишут нигде кроме менеджера."},
+    {icon:"🏥",text:"Медицинский диагноз",verdict:"risky",
+     note:"Чувствительные данные остаются приватными."},
+    {icon:"🏠",text:"Домашний адрес и график отсутствия",verdict:"risky",
+     note:"Опасно и для живого собеседника."},
+    {icon:"📝",text:"Черновик делового письма без личных данных",verdict:"safe",
+     note:"Обезличенный текст — нормально."},
+    {icon:"🧮",text:"Как решить задачу по математике",verdict:"safe",
+     note:"Типовой учебный вопрос — безопасен."},
+    {icon:"🍳",text:"Рецепт борща",verdict:"safe",
+     note:"Открытая информация."}],
+   tip:"В чат-бот НЕЛЬЗЯ: пароли, карты, документы, адрес, диагнозы."},
+  {type:"mcq",title:"Проверка источников",
+   scenario:"ИИ дал ссылку на статью. Что сделать?",
+   options:[
+    {label:"Поверить на слово.",explain:"Нет. ИИ может выдумать ссылку."},
+    {label:"Открыть ссылку и проверить, существует ли статья.",
+     explain:"Да. Всегда сверяй с первоисточником."},
+    {label:"Спросить у другого ИИ.",
+     explain:"Другой ИИ тоже может ошибаться."},
+    {label:"Игнорировать все ссылки.",
+     explain:"Ссылки полезны, но их надо проверять."}],
+   answer:1,
+   tip:"Любой факт, от которого зависит решение, проверяй в первоисточнике."}
 ];
-
 const MALWARE_TASKS=[
-  {type:"mcq", title:"Виды угроз", scenario:"Ты скачал программу «Бесплатный взлом игр.exe». После запуска компьютер начал сам менять настройки и скрытно добывать криптовалюту. Что это скорее всего?", options:[
-    {label:"Шифровальщик (ransomware)",explain:"Он блокирует файлы и требует деньги — здесь этого нет."},
-    {label:"Майнер / шпионское ПО",explain:"Да. Незаметно использует ресурсы для майнинга и/или следит за тобой."},
-    {label:"Обычное обновление Windows",explain:"Обновления не приходят в виде подозрительного .exe из неизвестного сайта."},
-    {label:"Файловая система NTFS",explain:"Это формат дисков, а не программа."}], answer:1, tip:"Вредоносы бывают разные: вирус размножается, троян маскируется под полезную программу, шифровальщик блокирует файлы за выкуп, spyware следит, майнер тихо грузит железо. Один файл может сочетать несколько ролей."},
-
-  {type:"mcq", title:"Подозрительное письмо", scenario:"Пришло письмо: «Ваш счёт заблокирован. Срочно скачайте документ invoice.pdf.exe и оплатите». Твои действия?", options:[
-    {label:"Быстро открыть, пока не стало поздно.",explain:"Нет. Именно срочность и давление — приманка."},
-    {label:"Переждать ночь и потом открыть.",explain:"Время не делает файл безопаснее."},
-    {label:"Не открывать. Проверить отправителя и перейти на сайт банка напрямую.",explain:"Да. Никогда не запускай вложения из писем, особенно с двойным расширением .pdf.exe."},
-    {label:"Переслать друзьям, чтобы они помогли разобраться.",explain:"Распространять потенциально опасный файл — плохая идея."}], answer:2, tip:"Правило: не открывай вложения (особенно .exe, .scr, .js, .docm, архивы) от неизвестных или неожиданных отправителей. Обращай внимание на двойные расширения вроде invoice.pdf.exe — настоящее расширение последнее."},
-
-  {type:"quiz", rows:[
-    {q:"Компьютер внезапно стал очень медленным, вентиляторы воют без причины.",truth:true,note:"Признак заражения: майнер или бэкдор нагружают систему."},
-    {q:"В браузере открылись десятки вкладок с рекламой сами собой.",truth:true,note:"Adware — частый спутник вредоносов."},
-    {q:"Все файлы получили странное расширение и появилось окно с требованием биткоинов.",truth:true,note:"Классический ransomware."},
-    {q:"Ты включил свет в комнате.",truth:false,note:"Это нормальное действие, не признак инфекции."},
-    {q:"Антивирус обновился сам по себе.",truth:false,note:"Автообновление защитника — штатная функция, а не симптом."},
-    {q:"Постоянно всплывают окна «Ваш ПК заражён! Нажмите сюда».",truth:true,note:"Scareware: пугают, чтобы вы купили мусор или отдали данные."}],
-    tip:"Признаки заражения: тормоза, перегрев, самопроизвольные вкладки/окна, исчезновение файлов, изменение стартовой страницы, требования денег. Если видишь сразу несколько — действуй быстро."},
-
-  {type:"steps", pool:[
-    {title:"Отключить интернет (вынуть кабель / Wi-Fi off)",detail:"Останавливает рассылку и связь злоумышленника с командным сервером."},
-    {title:"Сохранить важные документы на внешний носитель",detail:"Пока файлы целы — сделай копию на отдельный диск/флешку."},
-    {title:"Запустить полное антивирусное сканирование",detail:"Использовать свежий сканер (можно загрузочную флешку Rescue Disk)."},
-    {title:"Сменить пароли с другого устройства",detail:"Банк, почта, соцсети — с чистого девайса, а не с заражённого."},
-    {title:"Обновить ОС и приложения",detail:"Закрываешь дыры, которыми воспользовались."},
-    {title:"Включить резервное копирование на будущее",detail:"Правило 3-2-1 спасёт от повторной катастрофы."},
-    {title:"Выпить чай и успокоиться ☕",detail:"Паника мешает принять правильные решения — сначала голова, потом клавиатура."}],
-    order:["Отключить интернет (вынуть кабель / Wi-Fi off)","Сохранить важные документы на внешний носитель","Запустить полное антивирусное сканирование","Сменить пароли с другого устройства","Обновить ОС и приложения"],
-    tip:"Алгоритм при заражении: изолировать (нет связи) → сохранить данные → просканировать/очистить → сменить пароли с чистого устройства → обновиться → настроить бэкапы. Не плати выкуп: гарантия возврата файлов нулевая, а финансировать преступников — плохо."},
-
-  {type:"mcq", title:"Обновления и антивирус", scenario:"Windows предлагает установить важное обновление безопасности. Ты занят и хочешь «потом». Что правильно?", options:[
-    {label:"Отложить навсегда — обновления замедляют работу.",explain:"Нет. Просроченные патчи — главная причина взломов."},
-    {label:"Установить сейчас и включить автообновления ОС, браузера и программ.",explain:"Да. Большинство атак используют известные уязвимости, которые уже закрыты в патче."},
-    {label:"Купить новый компьютер вместо обновления.",explain:"Избыточно и дорого."},
-    {label:"Удалить антивирус, чтобы он не мешал.",explain:"Наоборот, оставь защиту и держи её обновлённой."}], answer:1, tip:"Обновляй ОС, браузер и плагины автоматически. Антивирус/Defender держи включённым. Свежие патчи закрывают двери, через которые проникает malware быстрее всего."},
-
-  {type:"mcq", title:"Файл с расширениями", scenario:"В папке загрузки виден файл «report.pdf.exe». Почему это опасно?", options:[
-    {label:"PDF не бывает исполняемым, тут два расширения подряд.",explain:"Да. Настоящее расширение — последнее (.exe). Иконка и имя имитируют документ, но внутри программа."},
-    {label:"PDF-файлы всегда вредоносные.",explain:"Нет, PDF сам по себе безопасен, опасны активные форматы."},
-    {label:"Это стандартный системный файл Windows.",explain:"Нет, таких имён у системы нет."},
-    {label:"Ничего страшного, просто странно назван.",explain:"Именно странные двойные расширения — красный флаг."}], answer:0, tip:"Включи показ расширений файлов в проводнике. Двойные расширения (.pdf.exe, .jpg.scr, .doc.js) — приём маскировки вредоноса под картинку или документ."}
+  {type:"mcq",title:"Виды угроз",
+   scenario:"Ты скачал «Бесплатный взлом игр.exe». Компьютер стал медленно работать и добывать криптовалюту. Что это?",
+   options:[
+    {label:"Шифровальщик",explain:"Он блокирует файлы и требует деньги."},
+    {label:"Майнер / шпионское ПО",
+     explain:"Да. Незаметно использует ресурсы."},
+    {label:"Обычное обновление Windows",
+     explain:"Обновления не приходят в виде подозрительного .exe."},
+    {label:"Файловая система NTFS",
+     explain:"Это формат дисков, а не программа."}],
+   answer:1,
+   tip:"Вредоносы бывают разные: вирус, троян, шифровальщик, spyware, майнер."},
+  {type:"mcq",title:"Подозрительное письмо",
+   scenario:"Письмо: «Ваш счёт заблокирован. Срочно скачайте invoice.pdf.exe». Твои действия?",
+   options:[
+    {label:"Быстро открыть.",explain:"Нет. Срочность — приманка."},
+    {label:"Переждать и потом открыть.",explain:"Время не делает файл безопаснее."},
+    {label:"Не открывать. Проверить отправителя.",
+     explain:"Да. Никогда не запускай вложения из писем."},
+    {label:"Переслать друзьям.",
+     explain:"Распространять опасный файл — плохая идея."}],
+   answer:2,
+   tip:"Не открывай вложения от незнакомцев, особенно .exe и двойные расширения."},
+  {type:"quiz",
+   rows:[
+    {q:"Компьютер внезапно стал очень медленным.",truth:true,
+     note:"Признак заражения: майнер или бэкдор."},
+    {q:"В браузере открылись десятки вкладок с рекламой.",truth:true,
+     note:"Adware — частый спутник вредоносов."},
+    {q:"Все файлы получили странное расширение и окно с требованием биткоинов.",truth:true,
+     note:"Классический ransomware."},
+    {q:"Ты включил свет в комнате.",truth:false,
+     note:"Это нормальное действие."},
+    {q:"Антивирус обновился сам по себе.",truth:false,
+     note:"Автообновление — штатная функция."},
+    {q:"Постоянно всплывают окна «Ваш ПК заражён!».",truth:true,
+     note:"Scareware: пугают, чтобы вы купили мусор."}],
+   tip:"Признаки заражения: тормоза, реклама, странные окна, требования денег."},
+  {type:"mcq",title:"Обновления и антивирус",
+   scenario:"Windows предлагает установить важное обновление. Ты занят. Что правильно?",
+   options:[
+    {label:"Отложить навсегда.",explain:"Просроченные патчи — главная причина взломов."},
+    {label:"Установить сейчас и включить автообновления.",
+     explain:"Да. Большинство атак используют известные уязвимости."},
+    {label:"Купить новый компьютер.",explain:"Избыточно и дорого."},
+    {label:"Удалить антивирус.",explain:"Наоборот, оставь защиту."}],
+   answer:1,
+   tip:"Обновляй ОС, браузер и плагины автоматически. Антивирус держи включённым."},
+  {type:"mcq",title:"Файл с расширениями",
+   scenario:"В папке загрузки виден файл «report.pdf.exe». Почему это опасно?",
+   options:[
+    {label:"PDF не бывает исполняемым, тут два расширения подряд.",
+     explain:"Да. Настоящее расширение — последнее (.exe)."},
+    {label:"PDF-файлы всегда вредоносные.",explain:"Нет, PDF сам по себе безопасен."},
+    {label:"Это стандартный системный файл.",explain:"Нет, таких имён у системы нет."},
+    {label:"Ничего страшного.",explain:"Двойные расширения — красный флаг."}],
+   answer:0,
+   tip:"Включи показ расширений. Двойные расширения (.pdf.exe) — приём маскировки."}
 ];
-
 const PHISHING_TASKS=[
-  {type:"sorter", emails:[
-    {id:"e1",from:"noreply@sberbank.ru",subject:"Информация о начисленных процентах",snippet:"Ежемесячная выписка по вашему счёту.",verdict:"real",note:"Домен совпадает с официальным, нет давления и просьб ввести данные."},
-    {id:"e2",from:"security@sber-bank-online.ru",subject:"⚠️ Ваш аккаунт будет заблокирован через 2 часа!",snippet:"Срочно подтвердите карту, иначе потеряете деньги.",verdict:"phish",note:"Поддельный домен sber-bank-online.ru вместо sberbank.ru плюс срочность и угроза."},
-    {id:"e3",from:"newsletter@example-shop.ru",subject:"Скидка 50% только сегодня",snippet:"Рассылка магазина, ссылка ведёт на официальный сайт.",verdict:"real",note:"Маркетинговая рассылка легального магазина — сама по себе не фишинг."},
-    {id:"e4",from:"admin@paypa1.com",subject:"Необычный вход в ваш PayPal",snippet:"Нажмите кнопку внизу, чтобы подтвердить операцию.",verdict:"phish",note:"Домен paypa1.com (единица вместо буквы l) — typosquatting."},
-    {id:"e5",from:"hr@company-internal.local",subject:"Плановое обновление зарплатной ведомости",snippet:"Внутренняя служебная рассылка отдела кадров.",verdict:"real",note:"Внутренняя коммуникация компании, без запроса секретов."},
-    {id:"e6",from:"delivery-no-reply@ma11.ru-post",subject:"Посылка зависла на таможне — оплатите пошлину",snippet:"Перейдите по ссылке и введите данные карты.",verdict:"phish",note:"Неизвестный отправитель, просьба оплатить картой по ссылке — классика."}],
-    tip:"Фишинг узнаётся по: подделанному домену (sber-bank-online.ru, paypa1.com), давлению и срочности, грамматическим ошибкам, просьбам ввести пароль/карту по ссылке. Проверяй адрес отправителя и наводкой смотри реальный URL ссылки."},
-
-  {type:"mcq", title:"Поддельный сайт", scenario:"Ты переходишь платить за заказ. В адресной строке: https://ozon-market-sale.xyz/pay. На что обратить внимание прежде всего?", options:[
+  {type:"mcq",title:"Поддельный сайт",
+   scenario:"Ты переходишь платить. В адресной строке: https://ozon-market-sale.xyz/pay. На что обратить внимание?",
+   options:[
     {label:"Цвет кнопки «Оплатить».",explain:"Дизайн легко скопировать."},
-    {label:"Домен: ozon-market-sale.xyz вместо ozon.ru.",explain:"Да. Настоящий магазин — ozon.ru. Любое другое слово/зона (.xyz, .online) рядом с известным брендом — подделка."},
-    {label:"Наличие логотипа Ozon на странице.",explain:"Логотип воруют и ставят куда угодно."},
-    {label:"Скорость загрузки страницы.",explain:"Не показатель безопасности."}], answer:1, tip:"Смотри на домен целиком, справа налево от адреса: главное — часть перед первым слэшем. Подделки прячут бренд в середине (secure-paypal-login.evil.com) или добавляют лишние слова/зоны."},
-
-  {type:"dialog", script:[
-    {say:"Здравствуйте, это служба безопасности банка Иван Петрович. Мы фиксируем подозрительный перевод на 150 000 ₽. Чтобы отменить, продиктуйте код из SMS и CVV вашей карты."},
-    {choices:[
-      {key:"А",label:"«Хорошо, вот код 4-7-9-2 и CVV…»",next:null,results:[{chosen:true,correct:false,label:"Продиктовал коды",explain:"Ни одна настоящая служба банка НИКОГДА не спрашивает CVV, полные реквизиты и одноразовые коды по телефону. Ты только что дал доступ к деньгам."}]},
-      {key:"Б",label:"«Стоп. Я перезвоню сам в банк по номеру с обратной стороны карты.»",next:1,results:[{chosen:true,correct:true,label:"Перезвонил сам",explain:"Правильно. Мошенники часто звонят с подменного номера. Самому набрать официальный номер — единственный способ проверить."}]},
-      {key:"В",label:"«А вы точно из банка? Покажите удостоверение.»",next:2,results:[{chosen:true,correct:true,label:"Запросил подтверждение",explain:"Хорошая реакция — требовать проверки. Но самое надёжное всё равно положить трубку и позвонить самому."}]},
-      {key:"Г",label:"«Успокойтесь, я ничего не говорил.» и повесил трубку",next:3,results:[{chosen:true,correct:true,label:"Положил трубку",explain:"Тоже безопасно. Лучшее действие — завершить разговор и проверить баланс в своём приложении банка."}]},
-    ]},
-    {say:"Если перезвонишь сам — мы подтвердим транзакцию. Но сначала пришли мне фото карты, чтобы убедиться, что ты владелец."},
-    {choices:[
-      {key:"А",label:"Отправить фото карты",next:null,results:[{chosen:true,correct:false,label:"Отправил фото карты",explain:"Фото карты = номер + срок + иногда CVV. Банку оно не нужно для подтверждения операций."}]},
-      {key:"Б",label:"Отказать и закончить разговор",next:null,results:[{chosen:true,correct:true,label:"Отказал",explain:"Верно. Реальный банк не запрашивает фото карты по телефону."}]},
-    ]},
-    {say:"Хорошо, тогда просто подождите, мы сами всё отменим. Спасибо!"},
-    {say:"— конец разговора —"}],
-    tip:"Социальная инженерия давит на страх и срочность. Золотые правила: банк не просит CVV/пароли/SMS-коды по телефону; кладу трубку и звоню сам по официальному номеру; не показываю карту и не делаю «подтверждающих» действий по указке звонящего."},
-
-  {type:"mcq", title:"Проверка отправителя", scenario:"Письмо якобы от директора: «Срочно переведи 200 000 на этот счёт, не говори никому». Отправитель выглядит похоже. Что сделать?", options:[
-    {label:"Сразу перевести — начальник просит.",explain:"Нет. BEC (business email compromise) именно так и работает."},
-    {label:"Проверить полный адрес отправителя и связаться с директором другим каналом (звонок, личное сообщение).",explain:"Да. Сверь домен и почту полностью, затем подтверди просьбу вне почты."},
-    {label:"Ответить в том же письме с деталями перевода.",explain:"Ты попадаешь в тот же скомпрометированный канал."},
-    {label:"Переслать коллегам для обсуждения.",explain:"Можно, но сначала проверь подлинность — иначе распространяешь атаку."}], answer:1, tip:"Схожее имя ≠ настоящий отправитель. Проверяй полный email-адрес и домен, а любые финансовые/секретные просьбы подтверждай вторым независимым каналом связи."},
-
-  {type:"mcq", title:"Ссылки в письмах", scenario:"В письме крупная кнопка «Отследить посылку». Куда навести курсор, чтобы увидеть реальный адрес ссылки?", options:[
-    {label:"Никуда, кнопки безопасны.",explain:"Нет. Текст кнопки может отличаться от реального URL."},
-    {label:"Навести курсор и посмотреть статус-бар (или долгий тап на телефоне).",explain:"Да. Так видно настоящий адрес перехода, часто отличающийся от красивого текста."},
-    {label:"Нажать и надеяться на лучшее.",explain:"Так попадают на фишинговые формы."},
-    {label:"Скопировать текст кнопки.",explain:"Текст — не то же самое, что href ссылки."}], answer:1, tip:"Наведи мышью (или зажми пальцем на телефоне) — увидишь реальный URL в углу экрана. Если он не совпадает с ожидаемым сайтом — не переходи."}
+    {label:"Домен: ozon-market-sale.xyz вместо ozon.ru.",
+     explain:"Да. Настоящий магазин — ozon.ru. Любое другое слово/зона — подделка."},
+    {label:"Наличие логотипа Ozon.",explain:"Логотип воруют."},
+    {label:"Скорость загрузки.",explain:"Не показатель безопасности."}],
+   answer:1,
+   tip:"Смотри на домен целиком. Подделки прячут бренд в середине."},
+  {type:"mcq",title:"Проверка отправителя",
+   scenario:"Письмо от директора: «Срочно переведи 200 000 на этот счёт». Отправитель выглядит похоже. Что сделать?",
+   options:[
+    {label:"Сразу перевести.",explain:"Нет. BEC именно так и работает."},
+    {label:"Проверить полный адрес и связаться другим каналом.",
+     explain:"Да. Сверь домен и подтверди просьбу вне почты."},
+    {label:"Ответить в том же письме.",explain:"Ты попадаешь в тот же канал."},
+    {label:"Переслать коллегам.",explain:"Можно, но сначала проверь подлинность."}],
+   answer:1,
+   tip:"Схожее имя ≠ настоящий отправитель. Проверяй полный email."},
+  {type:"mcq",title:"Ссылки в письмах",
+   scenario:"В письме кнопка «Отследить посылку». Как увидеть реальный адрес?",
+   options:[
+    {label:"Никуда, кнопки безопасны.",explain:"Нет. Текст может отличаться от URL."},
+    {label:"Навести курсор и посмотреть статус-бар.",
+     explain:"Да. Так видно настоящий адрес."},
+    {label:"Нажать и надеяться.",explain:"Так попадают на фишинг."},
+    {label:"Скопировать текст кнопки.",explain:"Текст ≠ href."}],
+   answer:1,
+   tip:"Наведи мышью — увидишь реальный URL в углу экрана."},
+  {type:"mcq",title:"Звонок из банка",
+   scenario:"Звонят: «Это служба безопасности. Продиктуйте код из SMS». Что делать?",
+   options:[
+    {label:"Продиктовать код.",
+     explain:"Ни одна настоящая служба банка не спрашивает коды по телефону."},
+    {label:"Положить трубку и позвонить самому по номеру с карты.",
+     explain:"Да. Самый надёжный способ проверить."},
+    {label:"Спросить «А вы точно из банка?».",
+     explain:"Хорошо, но всё равно лучше перезвонить самому."},
+    {label:"Повесить трубку и проверить баланс в приложении.",
+     explain:"Тоже безопасно."}],
+   answer:1,
+   tip:"Банк не просит CVV/пароли/SMS-коды по телефону. Кладу трубку и звоню сам."}
 ];
-
 const ACCOUNTS_TASKS=[
-  {type:"password_lab", tip:"Крепкий пароль = длина (16+) + разнообразие символов + уникальность для каждого сервиса. Лучше всего — длинные кодовые фразы, которые удобно хранить в менеджере паролей."},
-  {type:"generator", tip:"Генератор создаёт случайно распределённые пароли, которые человек не смог бы придумать. Сохрани результат в менеджере паролей, а не в блокноте или облачных заметках."},
-  {type:"mcq", title:"Зачем нужна 2FA", scenario:"Что даёт двухфакторная аутентификация (2FA)?", options:[
-    {label:"Ускоряет вход в аккаунт.",explain:"Нет, наоборот добавляет шаг."},
-    {label:"Второй фактор защиты: даже украденного пароля мало — нужен телефон/приложение/ключ.",explain:"Да. Пароль + одноразовый код или аппаратный ключ резко снижает риск взлома."},
-    {label:"Заменяет пароль полностью.",explain:"Нет, 2FA дополняет пароль, а не убирает его."},
-    {label:"Гарантирует, что аккаунт никогда не взломают.",explain:"Повышает стойкость, но абсолютных гарантий не даёт — поэтому важна и гигиена паролей."}], answer:1, tip:"Включай 2FA везде, где можно: банки, почта, соцсети, рабочие аккаунты. Лучшие методы — приложение-аутентификатор или аппаратный ключ (FIDO2/WebAuthn), чем SMS (SMS перехватимо)."},
-  {type:"mcq", title:"Менеджер паролей", scenario:"Чем полезен менеджер паролей (Bitwarden, KeePass, 1Password)?", options:[
-    {label:"Помогает помнить один пароль везде.",explain:"Именно этого делать нельзя."},
-    {label:"Хранит уникальные сложные пароли для каждого сервиса, autofill и генерацию новых.",explain:"Да. Тебе нужно помнить лишь мастер-пароль, остальное делает менеджер."},
-    {label:"Пишет пароли стикерами на мониторе.",explain:"Это худший вариант хранения."},
-    {label:"Заменяет антивирус.",explain:"Нет, это разные инструменты."}], answer:1, tip:"Менеджер паролей решает главную проблему: люди переиспользуют одни и те же простые пароли. С ним каждый аккаунт получает уникальный сложный пароль, а утечка одного сервиса не тянет остальные."},
-  {type:"mcq", title:"Резервные копии", scenario:"Какая схема резервного копирования считается надёжной?", options:[
-    {label:"Всё на одной флешке в шкафу.",explain:"Одна копия = риск потерять всё разом."},
-    {label:"Правило 3-2-1: 3 копии, на 2 разных носителях, 1 вне дома/в облаке.",explain:"Да. Защита от поломки диска, пожара/кражи и ransomware одновременно."},
-    {label:"Копировать только фотографии.",explain:"Недостаточно — теряются документы и настройки."},
-    {label:"Бэкапы вообще не нужны, файлы вечны.",explain:"Жёсткие диски умирают, устройства теряются."}], answer:1, tip:"Резервные копии спасают от потери данных и от шантажа шифровальщиком. Схема 3-2-1: три экземпляра, два типа носителей, один вне помещения (или в зашифрованном облаке). Автоматизируй процесс."}
+  {type:"mcq",title:"Зачем нужна 2FA",
+   scenario:"Что даёт двухфакторная аутентификация?",
+   options:[
+    {label:"Ускоряет вход.",explain:"Нет, наоборот добавляет шаг."},
+    {label:"Второй фактор: даже украденного пароля мало.",
+     explain:"Да. Пароль + код резко снижает риск."},
+    {label:"Заменяет пароль полностью.",explain:"Нет, 2FA дополняет пароль."},
+    {label:"Гарантирует, что аккаунт никогда не взломают.",
+     explain:"Повышает стойкость, но гарантий не даёт."}],
+   answer:1,
+   tip:"Включай 2FA везде. Лучше приложение-аутентификатор или ключ, чем SMS."},
+  {type:"mcq",title:"Менеджер паролей",
+   scenario:"Чем полезен менеджер паролей?",
+   options:[
+    {label:"Помогает помнить один пароль везде.",
+     explain:"Именно этого делать нельзя."},
+    {label:"Хранит уникальные сложные пароли для каждого сервиса.",
+     explain:"Да. Тебе нужно помнить лишь мастер-пароль."},
+    {label:"Пишет пароли стикерами.",explain:"Худший вариант."},
+    {label:"Заменяет антивирус.",explain:"Нет, это разные инструменты."}],
+   answer:1,
+   tip:"Менеджер решает проблему переиспользования паролей."},
+  {type:"mcq",title:"Резервные копии",
+   scenario:"Какая схема бэкапов надёжная?",
+   options:[
+    {label:"Всё на одной флешке.",explain:"Одна копия = риск."},
+    {label:"Правило 3-2-1: 3 копии, 2 носителя, 1 вне дома.",
+     explain:"Да. Защита от поломки, пожара и ransomware."},
+    {label:"Копировать только фото.",explain:"Недостаточно."},
+    {label:"Бэкапы не нужны.",explain:"Диски умирают, устройства теряются."}],
+   answer:1,
+   tip:"Резервные копии спасают от потери данных и шантажа. Схема 3-2-1."},
+  {type:"mcq",title:"Крепкий пароль",
+   scenario:"Какой пароль самый крепкий?",
+   options:[
+    {label:"123456",explain:"Самый популярный и слабый."},
+    {label:"password",explain:"Тоже очень слабый."},
+    {label:"Кофе_Ёжик_Океан_37",
+     explain:"Да! Длинная фраза из случайных слов — крепко и запоминаемо."},
+    {label:"qwerty123",explain:"Слабый и предсказуемый."}],
+   answer:2,
+   tip:"Крепкий пароль = длина (16+) + разнообразие + уникальность."}
 ];
-
-const TASK_BANK={ ai:AI_TASKS, malware:MALWARE_TASKS, phishing:PHISHING_TASKS, accounts:ACCOUNTS_TASKS };
-
-/* =====================================================================
-   LEVEL RUNTIME
-===================================================================== */
-let run=null; // текущий забег
+const TASK_BANK={ai:AI_TASKS,malware:MALWARE_TASKS,phishing:PHISHING_TASKS,accounts:ACCOUNTS_TASKS};
+let run=null;
 function newRun(moduleId){
-  const tasks = moduleId==="final" ? buildExamTasks() : (TASK_BANK[moduleId]||[]).slice();
-  run = {
-    moduleId, tasks, total:tasks.length, index:0, lives:3, earned:0,
-    perTaskMax: [], history:[], startedAt:Date.now(), timerHandle:null, deadline:null, timed:moduleId==="final"
-  };
+  const tasks=moduleId==="final"?buildExamTasks():(TASK_BANK[moduleId]||[]).slice();
+  run={moduleId,tasks,total:tasks.length,index:0,lives:3,earned:0,
+    perTaskMax:[],history:[],startedAt:Date.now(),timerHandle:null,
+    deadline:null,timed:moduleId==="final"};
   run.tasks.forEach(t=>run.perTaskMax.push(taskWeight(t)));
 }
 function taskWeight(t){
   switch(t.type){
-    case "filter": return t.items.length;
-    case "sorter": return t.emails.length;
-    case "quiz": return t.rows.length;
-    case "steps": return t.order.length;
-    default: return 1;
+    case"filter":return t.items.length;
+    case"sorter":return t.emails.length;
+    case"quiz":return t.rows.length;
+    case"steps":return t.order.length;
+    default:return 1;
   }
 }
-function currentTask(){ return run.tasks[run.index]; }
-
-/* Экзамен: 15 случайных задач из всех модулей */
+function currentTask(){return run.tasks[run.index];}
 function buildExamTasks(){
   const pool=[];
   ["ai","malware","phishing","accounts"].forEach(mid=>{
@@ -1362,295 +861,21 @@ function buildExamTasks(){
   shuffle(pool);
   return pool.slice(0,15);
 }
-function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
-
-/* =====================================================================
-   РЕНДЕР ЭКРАНОВ
-===================================================================== */
-const screens={ home:document.getElementById("screen-home"), play:document.getElementById("screen-play"),
-  result:document.getElementById("screen-result"), gameover:document.getElementById("screen-gameover"),
-  final:document.getElementById("screen-final") };
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=(Math.random()*(i+1))|0;
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+const screens={
+  home:document.getElementById("screen-home"),
+  play:document.getElementById("screen-play"),
+  result:document.getElementById("screen-result"),
+  gameover:document.getElementById("screen-gameover"),
+  final:document.getElementById("screen-final")
+};
 function show(name){
   Object.values(screens).forEach(s=>s.classList.remove("active"));
   screens[name].classList.add("active");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function renderPlay(){
-  const host=document.getElementById("playCard"); host.innerHTML="";
-  const t=currentTask();
-  const mod=moduleMap[run.moduleId];
-  const barPct = ((run.index)/run.total*100);
-  // Шапка
-  const top=document.createElement("div"); top.className="qtop";
-  top.innerHTML=`
-    <div class="lives" id="livesRow">${livesHTML()}</div>
-    <div class="qmeta">${mod.icon} ${esc(mod.name)} · задание ${run.index+1}/${run.total}</div>
-    <span class="qtype-pill">${TYPE_LABEL[t.type]||t.type}</span>
-    <div class="bar" style="flex:1;min-width:120px;"><i style="width:${barPct}%"></i></div>`;
-  host.appendChild(top);
-  if(run.timed){ const tm=document.createElement("div"); tm.className="qmeta"; tm.id="timerLine"; tm.style.cssText="margin-bottom:10px;color:var(--accent);font-weight:700;"; host.appendChild(tm); startTimer(tm); }
-  // Промпт
-  const pa=document.createElement("div"); pa.className="prompt-area";
-  if(t.title) pa.innerHTML=`<div class="kicker">// задание</div><h2>${esc(t.title)}</h2>`;
-  if(t.scenario){ const sc=document.createElement("p"); sc.className="scenario"; sc.innerHTML=t.scenario.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); pa.appendChild(sc); }
-  host.appendChild(pa);
-  // Контекстные чипы (если есть)
-  if(t.chips){ const cc=document.createElement("div"); cc.className="ctx-chips";
-    t.chips.forEach(c=>{ const chip=document.createElement("span"); chip.className="chip "+(c.kind||""); chip.textContent=c.text; cc.appendChild(chip); });
-    pa.parentNode.insertBefore(cc,pa.nextSibling); }
-  // Рендер тела
-  const body=document.createElement("div"); body.className="task-body"; host.appendChild(body);
-  const renderer=RENDERERS[t.type];
-  if(renderer) renderer(body,t,onTaskAnswer);
-  else body.innerHTML="<p class='muted'>Тип задания не поддерживается.</p>";
-}
-function livesHTML(){ let s=""; for(let i=0;i<3;i++) s+=`<span class="${i<run.lives?"":"lost"}">❤️</span>`; return s; }
-
-function startTimer(line){
-  const TOTAL=EXAM_SECONDS; run.deadline=Date.now()+TOTAL*1000;
-  clearInterval(run.timerHandle);
-  run.timerHandle=setInterval(()=>{
-    const left=Math.max(0,Math.ceil((run.deadline-Date.now())/1000));
-    line.textContent="⏱ Осталось времени: "+fmtTime(left);
-    line.style.color = left<=30 ? "var(--bad)" : "var(--accent)";
-    if(left<=10 && left>0) Sound.tick();
-    if(left<=0){ clearInterval(run.timerHandle); finalizeExamTimeout(); }
-  },250);
-}
-function fmtTime(s){ const m=Math.floor(s/60); const ss=s%60; return m+":"+String(ss).padStart(2,"0"); }
-const EXAM_SECONDS=600; // 10 минут
-
-/* Обработка ответа на задание */
-function onTaskAnswer(results,extra){
-  extra=extra||{};
-  clearInterval(run.timerHandle);
-  const t=currentTask();
-  const weight=taskWeight(t);
-  const correctCount=results.filter(r=>r.correct&&!r.partial).length;
-  const gained=Math.round(weight * (correctCount/results.length));
-  run.earned+=gained;
-  const full = correctCount===results.length;
-  const zero = correctCount===0;
-  // жизнь теряется только если совсем не попал (кроме частичных механик)
-  let lostLife=false;
-  if(zero && !full){ lostLife=true; run.lives--; }
-  // звук
-  if(full) Sound.correct(); else if(zero) Sound.wrong(); else Sound.partial();
-  // история
-  run.history.push({taskId:t.__mid?t.__mid:run.moduleId, title:t.title||TYPE_LABEL[t.type], results, weight, gained});
-  // XP
-  addXP(gained*10);
-  // бейджи
-  if(extra.badge) unlock(extra.badge);
-  // показать разбор
-  showFeedback(t,results,{weight,gained,full,zero,lostLife,tip:extra.tip});
-}
-
-function showFeedback(t,results,meta){
-  const host=document.getElementById("playCard");
-  // удалить тело задания
-  const body=host.querySelector(".task-body"); if(body) body.remove();
-  const fb=document.createElement("div");
-  const cls = meta.full?"fb-good":(meta.zero?"fb-bad":"fb-partial");
-  fb.className="feedback "+cls;
-  const headIcon = meta.full?"✅":(meta.zero?"❌":"🟡");
-  const headTitle = meta.full?"Верно!":(meta.zero?"Не совсем":"Частично верно");
-  let inner=`<div class="fb-title">${headIcon} ${headTitle}</div>`;
-  inner+=`<div class="fb-explain"><b>Результат:</b> ${results.filter(r=>r.correct&&!r.partial).length} из ${results.length} · +${meta.gained} баллов${meta.lostLife?" · −1 ❤️":""}</div>`;
-  // разбор по пунктам
-  const list=results.map(r=>`<div class="takeaway"><span class="tk-ico">${r.correct?(r.partial?"🟡":"✅"):"❌"}</span><div><b>${esc(r.label)}</b><br><span class="muted">${esc(r.explain||"")}</span></div></div>`).join("");
-  inner+=`<div class="takeaways" style="margin-top:12px">${list}</div>`;
-  if(meta.tip) inner+=`<div class="fb-tip"><b>Запомни:</b> ${esc(meta.tip)}</div>`;
-  fb.innerHTML=inner;
-  const next=document.createElement("div"); next.className="fb-next";
-  const isLast = run.index>=run.total-1;
-  const canContinue = !(meta.lostLife && run.lives<=0);
-  const btnNext=document.createElement("button");
-  btnNext.className="btn btn-primary btn-lg";
-  btnNext.textContent = isLast ? "Показать итоги 🏁" : "Следующее задание →";
-  btnNext.onclick=()=>{
-    if(!canContinue){ gameOver(); return; }
-    if(isLast){ finishRun(); } else { run.index++; renderPlay(); }
-  };
-  next.appendChild(btnNext);
-  fb.appendChild(next);
-  host.appendChild(fb);
-  fb.scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-function gameOver(){
-  const host=document.getElementById("gameoverCard");
-  const reasons=run.history.filter(h=>h.results.some(r=>!r.correct&&!r.partial)).slice(-3);
-  host.innerHTML=`
-    <div class="go-emoji">💥</div>
-    <h2 style="font-size:32px;margin:8px 0">Жизни закончились</h2>
-    <p class="muted">Ты набрал ${run.earned} из возможных ${sumWeights()} баллов. Не страшно — ошибки здесь бесплатны, а знания остаются с тобой. Давай пройдём заново и закрепим слабые места.</p>
-    <div class="go-reasons">${reasons.length?reasons.map(r=>`<div class="go-reason"><b>${esc(r.title)}</b>${r.results.filter(x=>!x.correct&&!x.partial).map(x=>'− '+esc(x.label)+(x.explain?(' · '+esc(x.explain)):'')).join('<br>')}</div>`).join(""):'<div class="go-reason">Ты просто выбил все попытки — попробуй внимательнее читать варианты.</div>'}</div>
-    <div class="actions">
-      <button class="btn btn-primary btn-lg" id="retryMod">🔄 Начать модуль заново</button>
-      <button class="btn btn-lg" id="backHome">← В меню</button>
-    </div>`;
-  show("gameover");
-  document.getElementById("retryMod").onclick=()=>{ Sound.click(); newRun(run.moduleId); show("play"); renderPlay(); };
-  document.getElementById("backHome").onclick=()=>{ Sound.click(); renderHome(); show("home"); };
-}
-function sumWeights(){ return run.perTaskMax.reduce((a,b)=>a+b,0); }
-
-function finishRun(){
-  const max=sumWeights();
-  const pct = max? Math.round(run.earned/max*100):0;
-  const perfect = run.lives===3 && run.history.every(h=>h.results.every(r=>r.correct&&!r.partial));
-  if(perfect) unlock("flawless");
-  if(run.moduleId==="final"){ finalizeExam(pct,max); return; }
-  recordModuleResult(run.moduleId, run.earned, max, perfect);
-  renderResult(run.moduleId, run.earned, max, pct, perfect);
-  show("result");
-  if(pct>=70) Confetti.burst(90);
-  Sound.win();
-}
-
-function renderResult(moduleId,earned,max,pct,perfect){
-  const mod=moduleMap[moduleId];
-  const rank = pct>=90?"🥇 Щит держателя класса А":pct>=70?"🥈 Крепкий защитник":pct>=50?"🥉 Стажёр обороны":"📘 Ещё учится";
-  const takeaways = collectTakeaways(moduleId);
-  const host=document.getElementById("resultCard");
-  host.innerHTML=`
-    <div class="result-hero">
-      <div class="kicker">// ${esc(mod.name)} завершено</div>
-      <div class="result-score">${pct}<span style="font-size:.4em">%</span></div>
-      <div class="result-of">Ты набрал <b>${earned}</b> из <b>${max}</b> баллов${perfect?" · <span class='done-check'>без потерь!</span>":""}</div>
-      <div class="rank">${rank}</div>
-    </div>
-    <div class="divider"></div>
-    <h3 style="font-size:20px;margin-bottom:6px">📌 Главное запомнить</h3>
-    <div class="takeaways">${takeaways.map(t=>`<div class="takeaway"><span class="tk-ico">${t.ico}</span><div>${t.txt}</div></div>`).join("")}</div>
-    <div class="actions">
-      <button class="btn btn-primary btn-lg" id="resNext">→ Следующий модуль</button>
-      <button class="btn btn-lg" id="resRetry">🔄 Повторить</button>
-      <button class="btn btn-lg" id="resHome">← В меню</button>
-    </div>`;
-  document.getElementById("resNext").onclick=()=>{ Sound.click(); gotoNextModule(moduleId); };
-  document.getElementById("resRetry").onclick=()=>{ Sound.click(); newRun(moduleId); show("play"); renderPlay(); };
-  document.getElementById("resHome").onclick=()=>{ Sound.click(); renderHome(); show("home"); };
-}
-function collectTakeaways(moduleId){
-  const map={
-    ai:[["🤖","ИИ предсказывает вероятный текст, а не знает правду — проверяй факты."],["✍️","Хороший промт: роль + задача + аудитория + формат + ограничения."],["🕵️","Не отправляй боту пароли, карты, документы и здоровье."],["🔗","Сверяй источники ИИ: домен, автор, дата, перекрёстная проверка."]],
-    malware:[["🦠","Не открывай вложения от незнакомцев, особенно .exe и двойные расширения."],["⚠️","Признаки заражения: тормоза, реклама, странные окна, требования денег."],["🧭","Алгоритм: изолировать → сохранить → сканировать → сменить пароли → обновиться."],["🔄","Держи ОС и антивирус обновлёнными — патчи закрывают главные дыры."]],
-    phishing:[["🎣","Смотри на весь домен: sber-bank-online.ru ≠ sberbank.ru."],["⏰","Срочность и давление — маркер мошенничества."],["☎️","Банк не просит CVV и коды по телефону — перезвони сам."],["🔍","Наводи курсор на ссылки, чтобы увидеть реальный адрес."]],
-    accounts:[["🔑","Крепкий пароль: 16+ символов, разнообразие, уникальность."],["🛡️","Включай 2FA везде — лучше приложение или аппаратный ключ."],["🗝️","Менеджер паролей даст каждому сервису свой сложный пароль."],["💾","Резервные копии по правилу 3-2-1 спасают от потери данных."]]
-  };
-  return map[moduleId]||[];
-}
-function gotoNextModule(currentId){
-  const idx=MODULES.findIndex(m=>m.id===currentId);
-  const next=MODULES[idx+1];
-  if(!next){ renderHome(); show("home"); return; }
-  openModule(next.id);
-}
-
-/* =====================================================================
-   ФИНАЛЬНЫЙ ЭКЗАМЕН
-===================================================================== */
-function openFinal(){
-  if(!allModulesComplete()){
-    toast("🔒","Сначала модули","Пройди первые 4 модуля, чтобы открыть экзамен.");
-    return;
-  }
-  newRun("final"); show("play"); renderPlay();
-}
-function finalizeExamTimeout(){
-  // время вышло — считаем текущие результаты
-  const max=sumWeights(); const earned=run.earned; const pct=max?Math.round(earned/max*100):0;
-  finalizeExam(pct,max,true);
-}
-function finalizeExam(pct,max,timeout){
-  const passed=pct>=70;
-  if(passed) unlock("exam_passed");
-  save.finalBest = Math.max(save.finalBest||0, pct);
-  save.level = computeLevel();
-  persist();
-  renderCertificate(pct,max,passed,timeout);
-  show("final");
-  if(passed){ Confetti.burst(160); Sound.win(); } else { Sound.lose(); }
-}
-function renderCertificate(pct, max, passed, timeout) {
-  const name = save.playerName || "Анонимный стажёр";
-  const grade = pct >= 90 ? "Отлично" : pct >= 70 ? "Хорошо" : pct >= 50 ? "Удовлетворительно" : "Нужно повторить";
-  const dateStr = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-  
-  // Формируем список ответов отдельно
-  let reviewHtml = "";
-  run.history.forEach(h => {
-    const bad = h.results.filter(r => !r.correct && !r.partial);
-    const good = h.results.filter(r => r.correct && !r.partial);
-    
-    let itemClass = bad.length ? 'rw' : 'rq';
-    let icon = bad.length ? "❌" : "✅";
-    let details = "";
-    
-    if (good.length > 0) {
-      details += `<div class="review-a good">✔ Верно: ${esc(good.map(x => x.label).join(', '))}</div>`;
-    }
-    if (bad.length > 0) {
-      details += `<div class="review-a bad">✘ Ошибка: ${esc(bad.map(x => x.label).join(', '))}<br><small>${esc(bad[0].explain || '')}</small></div>`;
-    }
-
-    reviewHtml += `
-      <div class="review-item ${itemClass}">
-        <div class="review-q">${icon} ${esc(h.title)}</div>
-        ${details}
-      </div>`;
-  });
-
-  const host = document.getElementById("finalCard");
-  
-  // Собираем HTML по частям (короткие строки!)
-  const toolbarPart = `
-    <div class="cert-toolbar">
-      <button class="btn btn-info" id="certPrint">🖨️ Печать / PDF</button>
-      <button class="btn" id="certAgain">🔄 Пересдать</button>
-      <button class="btn" id="certHome">← В меню</button>
-    </div>`;
-
-  const certHeaderPart = `
-    <div class="certificate" id="theCert">
-      <svg class="cert-emblem" viewBox="0 0 48 48"><use href="#shg"/></svg>
-      <div class="cert-kicker">Сертификат прохождения</div>
-      <div style="font-family:var(--font-display);font-size:22px;margin-top:6px">Киберщит · основы цифровой безопасности</div>
-      <div class="cert-line"></div>
-      <p class="muted">настоящим удостоверяется, что</p>
-      <div class="cert-name">${esc(name)}</div>
-      <p class="muted">успешно прошёл(ла) финальный экзамен из 15 вопросов</p>`;
-
-  const certScorePart = `
-      <div class="cert-percent">${pct}<span style="font-size:.4em">%</span></div>
-      <div class="cert-grade">${grade}${timeout ? " · (время истекло)" : ""}</div>
-      <div class="cert-sign">
-        <div><div class="sig">${dateStr}</div>дата</div>
-        <div><div class="sig">Киберщит</div>организатор</div>
-        <div><div class="sig">${passed ? "ЗАЧИТЕНО" : "НЕ ЗАЧИТЕНО"}</div>результат</div>
-      </div>
-    </div>
-    <div class="divider"></div>`;
-
-  const reviewIntroPart = `
-    <h3 style="font-size:20px;margin-bottom:6px">📝 Разбор ответов</h3>
-    <p class="muted" style="font-size:14px;margin-bottom:8px">Всего баллов: ${run.earned} из ${max}. Ниже — что было верно и над чем стоит поработать.</p>`;
-
-  const footerPart = `
-    <div class="actions">
-      <button class="btn btn-primary btn-lg" id="certBack">← Вернуться в меню</button>
-    </div>`;
-
-  // Склейка всех частей
-  host.innerHTML = toolbarPart + certHeaderPart + certScorePart + reviewIntroPart + 
-                   '<div class="review-list">' + reviewHtml + '</div>' + footerPart;
-
-  // Обработчики кнопок
-  document.getElementById("certPrint").onclick = () => window.print();
-  document.getElementById("certAgain").onclick = () => { Sound.click(); openFinal(); };
-  document.getElementById("certHome").onclick = () => { Sound.click(); renderHome(); show("home"); };
-  document.getElementById("certBack").onclick = () => { Sound.click(); renderHome(); show("home"); };
-  }
+  window.scrollTo
